@@ -164,12 +164,12 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 ### Work split
 
 **Aristides — Task 2, timber value `V`** (notebook `02_biomass_aristides.ipynb`, module `bark/biomass.py`)
-- [ ] **A9** Two linear models: raw values and logarithms (power law). Residual plots of both; residuals against the other columns.
-- [ ] **A10** 5-fold CV RMSE in kg (log model: `exp` back-transform before the RMSE). Baseline: mean biomass of the felled trees.
-- [ ] **A11** Does a site property help? CV RMSE with and without (`altitude_m`, `water_deficit_mm`, `spruce_share`, `aspect`).
-- [ ] **A12** Compare district vs felled diameters and heights; list the district trees where the model must extrapolate.
-- [ ] **A13** Random forest (fixed `random_state`). Plot both models' predictions against diameter for the district trees; where do they disagree, which one to trust.
-- [ ] **A14** Choose the model, fit on all `train/` felled trees, save `models/biomass_model.joblib`, write `predict_biomass()`.
+- [x] **A9** Two linear models: raw values and logarithms (power law). Residual plots of both; residuals against the other columns.
+- [x] **A10** 5-fold CV RMSE in kg (log model: `exp` back-transform before the RMSE). Baseline: mean biomass of the felled trees.
+- [x] **A11** Does a site property help? CV RMSE with and without (`altitude_m`, `water_deficit_mm`, `spruce_share`, `aspect`).
+- [x] **A12** Compare district vs felled diameters and heights; list the district trees where the model must extrapolate.
+- [x] **A13** Random forest (fixed `random_state`). Plot both models' predictions against diameter for the district trees; where do they disagree, which one to trust.
+- [x] **A14** Choose the model, fit on all `train/` felled trees, save `models/biomass_model.joblib`, write `predict_biomass()`.
 - [ ] **A15** Report section 4 + 2–3 sentence discussion.
 
 **Caspar — Task 3, infestation probability `p_model`** (notebook `03_infestation_caspar.ipynb`, module `bark/infestation.py`)
@@ -581,6 +581,27 @@ reversed, add a new entry that references the old one):
 - **What:** Task 1 is closed so the team can start Tasks 2 and 3. S1 (schema) and J1 (Caspar → Aristides review) are closed without a separate approval step; Caspar gets a written summary of all changes and can still reopen any rule. J3 (each member's 2–3 sentence discussion) moves to report assembly (J7). Supersedes the "Still open" items of the entries "Task 1 status after the audit" (2026-11-30) and "Still open after the review" (2026-11-24).
 - **Why:** Deadline (Task 2 + 3 due 2026-12-01); the code side and the report text of Task 1 are done and verified on `train/`.
 - **Affects:** section 5 (S1, J1, J3, C9), section 8
+
+### 2026-11-30 · Task 2 (A9–A14): biomass model chosen and saved
+- **Who:** Aristides (with Claude)
+- **Status:** DECIDED
+- **What:** Notebook `code/notebooks/02_biomass_aristides.ipynb`, module `bark/biomass.py`, model `code/models/biomass_model.joblib` (fitted by `fit_models.py`). **Chosen model: log(biomass) = −4.716 + 2.036 log(d) + 1.086 log(h) + 0.000230 altitude_m**, predictions back-transformed with `exp`. 5-fold CV RMSE (KFold, shuffle, `random_state=42`): baseline (mean) 350.8 kg; raw linear 114.7; log linear 69.8; log + altitude 69.1; random forest (500 trees, `min_samples_leaf=3`) 74.2. Figures: `biomass_residuals_raw_vs_log.png`, `biomass_log_residuals_vs_columns.png`, `biomass_extrapolation_range.png`, `biomass_rf_vs_powerlaw_district.png`. On `train/` district: biomass 30–5729 kg (median 425), V = biomass × `price_per_kg`.
+- **Why:** (1) Raw model residuals are U-shaped, it predicts negative biomass for small trees; log residuals are flat → power law. (2) Log residuals correlate 0.22 with altitude (no pattern with aspect, crew, other site columns, coordinates); adding altitude wins in 74 % of 50 paired folds (10 × 5-fold), +2.3 % biomass per 100 m; district altitude range = felled range, so no extrapolation in that term. Water deficit gives half the gain and adds nothing on top of altitude; spruce share and aspect make it worse. (3) 425 district trees (11.6 %) are outside the felled size range, 422 of them thicker than the largest felled tree (47.7 cm, district up to 79.7 cm). The random forest stays flat at about 1400 kg there (median gap to the power law 601 kg), while the power law grows like d²·h (stem volume). Inside the range both agree (median gap 13 kg). We trust the power law for extrapolation; the RF is also worse in CV.
+- **Affects:** `code/src/bark/biomass.py`, `code/models/`, `code/fit_models.py`, steps A9–A14, Task 5 (uses V)
+
+### 2026-11-30 · Biomass model fitted only on measured felled trees
+- **Who:** Aristides (with Claude)
+- **Status:** DECIDED
+- **What:** Task 2 models use the 481 felled trees with diameter and height both measured, not the 59 whose diameter/height were estimated in Task 1.
+- **Why:** Those values were estimated from `biomass_kg` itself (`estimate_missing`), so using them would put the target into the inputs and make the CV error too optimistic.
+- **Affects:** `bark/biomass.py` (`observed_rows`), notebook 02
+
+### 2026-11-30 · nbformat and nbclient as dev dependencies
+- **Who:** Aristides (with Claude)
+- **Status:** DECIDED
+- **What:** `uv add --dev nbformat nbclient` so notebooks can be built and executed from the command line. Dev group only; `predict.py` does not need them.
+- **Why:** Reproducible notebook outputs.
+- **Affects:** `code/pyproject.toml`, `code/uv.lock`
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
