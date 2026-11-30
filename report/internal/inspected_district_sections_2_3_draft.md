@@ -37,7 +37,7 @@ north 1 194 101 – 1 196 599). The inspected and district trees have very simil
 the inspected trees are a fair sample of the district for the tree and site properties. The district reaches
 larger heights (up to 51.8 m vs 46.8 m), so Task 3 must extrapolate slightly for the tallest district trees.
 
-![Histograms inspected vs district](../code/figures/inspected_district_histograms_clean.png)
+![Histograms inspected vs district](../../code/figures/inspected_district_histograms_clean.png)
 
 *Figure 5. Numeric columns after cleaning, inspected (n = 600) and district (n = 3667) trees, as densities.*
 
@@ -46,7 +46,7 @@ in the west and centre around north 1 195 200 – 1 196 300, and one in the sout
 the district is mostly healthy. Share infested by quartile of `east`, from west to east: 0.43, 0.57, 0.41, 0.29.
 This spatial clustering is why Task 3 tests a kNN feature on the coordinates.
 
-![Map of inspected trees](../code/figures/inspected_map_infested.png)
+![Map of inspected trees](../../code/figures/inspected_map_infested.png)
 
 *Figure 6. Inspected trees by position (LV95), coloured by infested (red) or healthy (green).*
 
@@ -59,7 +59,7 @@ upper ones. **Aspect** matters: on north slopes only 0.13 of the trees are infes
 118.1 vs 116.6 mm). This corrects an earlier note in the EDA notebook, which said a higher spruce share means more
 infestation.
 
-![Properties by infested](../code/figures/inspected_properties_by_infested.png)
+![Properties by infested](../../code/figures/inspected_properties_by_infested.png)
 
 *Figure 7. Tree and site properties of healthy (n = 345) and infested (n = 255) inspected trees. Right: share
 of infested trees per aspect (N n = 39, E 198, S 217, W 146).*
@@ -70,7 +70,7 @@ cannot be read separately. The site columns are correlated through the terrain: 
 with water deficit (−0.61), east with spruce share (0.47). These correlations are needed to read the odds ratios
 in Task 3.
 
-![Correlation matrix](../code/figures/inspected_correlation.png)
+![Correlation matrix](../../code/figures/inspected_correlation.png)
 
 *Figure 8. Pearson correlations of the numeric columns of the inspected trees after cleaning; `infested` as 0/1.*
 
@@ -102,7 +102,7 @@ are fitted on the 4154 `train/` trees (all three files) with both values observe
 used; this does not happen in `train/`. In total 93 heights and 1 diameter are estimated in inspected, and
 498 heights and 2 diameters in district (13.6 % of district heights).
 
-![Diameter by crew, raw](../code/figures/inspected_district_diameter_by_crew_raw.png)
+![Diameter by crew, raw](../../code/figures/inspected_district_diameter_by_crew_raw.png)
 
 *Figure 9. Raw diameters by crew (log scale). Crew B is about ten times larger in both files; single values
 of other crews above the red line (100) are also in mm.*

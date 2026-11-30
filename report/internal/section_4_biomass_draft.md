@@ -27,7 +27,7 @@ model even predicts negative biomass, down to about −200 kg, for the smallest 
 log model form a flat band of constant width (Figure 10, right), so the power law fits. Its exponents, b ≈ 2.1
 and c ≈ 0.95, are close to those of the stem volume (∝ d²·h).
 
-![Residuals raw vs log](../code/figures/biomass_residuals_raw_vs_log.png)
+![Residuals raw vs log](../../code/figures/biomass_residuals_raw_vs_log.png)
 
 *Figure 10. Residuals of the linear model on raw values (left, kg) and on logarithms (right, log scale),
 felled trees (n = 481). Left: a U-shaped pattern. Right: no pattern.*
@@ -67,17 +67,17 @@ thickest tree. We trust the power law there:
 - foresters use the power law for trees of all sizes;
 - the random forest is also worse in CV inside the range (74.2 vs 69.1 kg).
 
-![RF vs power law](../code/figures/biomass_rf_vs_powerlaw_district.png)
+![RF vs power law](../../code/figures/biomass_rf_vs_powerlaw_district.png)
 
 *Figure 11. Predicted biomass of the district trees (n = 3667) against diameter. Right of the dashed line
 (largest felled diameter) the random forest stays flat, while the power law follows d²·h.*
 
-![Extrapolation range](../code/figures/biomass_extrapolation_range.png)
+![Extrapolation range](../../code/figures/biomass_extrapolation_range.png)
 
 *Figure 12 (optional). Diameter and height of the felled trees (blue) and the district trees; orange: district
 trees outside the felled range.*
 
-![Residuals against other columns](../code/figures/biomass_log_residuals_vs_columns.png)
+![Residuals against other columns](../../code/figures/biomass_log_residuals_vs_columns.png)
 
 *Figure 13 (optional). Residuals of the log model against the other columns. Only altitude shows a trend.*
 

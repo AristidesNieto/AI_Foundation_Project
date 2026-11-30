@@ -38,7 +38,7 @@ AI_FoPrjt/
 │   ├── models/            saved fitted models (handout: hand them in)
 │   ├── notebooks/         exploratory analysis (EDA) notebooks
 │   └── figures/           plots used in the report
-└── report/                the 8-page report (source + PDF)
+└── report/                README.md; internal/ = full report (all context, for us); submission/ = 8-page report
 ```
 
 Run commands from inside `code/`. The handout's example call is
@@ -95,39 +95,60 @@ Owner = who does the work. Both review the other's steps (step J1).
 
 **Shared (both, at the start)**
 - [x] **S1** Agree the column contract (section 3) and the rule for each shared column. Recorded in `code/src/bark/schema.py`. Closed by Aristides 2026-11-30 without a separate approval (see log).
+  → **Done:** Fixed the shared, numeric and category columns and the file-specific columns (`biomass_kg`, `infested`, `bore_dust`) in `schema.py`, so both members code against one contract. Closed 2026-11-30 without a separate approval. Why: log "Shared column contract in schema.py", "Task 1 declared complete".
 
 **Aristides — `felled_trees.csv`**
 - [x] **A1** Load `train/felled_trees.csv`; row count, dtypes, missing values per column.
+  → **Done:** Notebook `01_eda_felled_aristides.ipynb`. 540 rows, 12 columns, types correct; only `height_m` has empty cells (40). No duplicate rows or `tree_id`s.
 - [x] **A2** Summary statistics of numeric columns (count, mean, sd, min, median, max, missing).
+  → **Done:** Count, mean, SD, min, median, max and missing for every numeric column. Raw diameters reach 465 "cm" and heights include 0: the first signs of the unit and placeholder problems found in A6.
 - [x] **A3** Category counts: `aspect`, `crew`, `survey_batch`.
+  → **Done:** `crew` (A–D) and `survey_batch` (1–4) are clean. `aspect` writes south in four ways (`S` 92, `South` 40, `s ` 36, `SÜD` 27), which led to the shared aspect rule in S2.
 - [x] **A4** Histograms of every numeric column.
+  → **Done:** Histograms of every numeric column (`figures/felled_histograms_clean.png`). Biomass is strongly right-skewed (most trees < 500 kg, tail to about 1700 kg), which is the reason for logarithms in Task 2.
 - [x] **A5** Scatter plots of `biomass_kg` against `diameter_cm` and against `height_m` (check the power-law shape).
+  → **Done:** Biomass against diameter and height, raw and cleaned (`figures/felled_biomass_vs_diameter_raw.png`, `..._clean.png`, `felled_height_vs_diameter_clean.png`). The raw plot shows two separate clouds (crew B in mm); after cleaning one curved power-law cloud.
 - [x] **A6** List the problems found in `felled_trees.csv`, with raw-data evidence (row examples).
+  → **Done:** Five problems with raw-data evidence: crew B diameters in mm (136 rows), height 0 placeholder (18), empty heights (40), impossible diameter 1.6 cm (T742819, biomass and height point to about 16 cm), aspect spellings. Why: log "Findings in felled_trees.csv (step A6)".
 - [x] **A7** Write `clean_felled()` in `code/src/bark/clean_felled.py`; check it on `train/` only.
-- [x] **A8** Write the felled-trees part of report sections 2 and 3. (Draft in `report/felled_sections_2_3_draft.md`; final format waits for the report-tool decision.)
+  → **Done:** `clean_felled()` applies the shared rules. `fit_estimators()` fits two log-log regressions on the fully observed trees (diameter from height + biomass, R² 0.97; height from diameter + biomass, R² 0.90); `estimate_missing()` fills 58 heights and 1 diameter. Saved in `models/felled_estimators.joblib`. Why: log 2026-11-03 "Missing diameters and heights estimated…", "Impossible diameter estimated, not hand-fixed".
+- [x] **A8** Write the felled-trees part of report sections 2 and 3. (Draft in `report/internal/felled_sections_2_3_draft.md`; final format waits for the report-tool decision.)
+  → **Done:** Felled part of sections 2 and 3: statistics table, 4 figures, the five problems with evidence and repair, Aristides' Task 1 discussion.
 
-**Aristides — shared columns (proposal, to confirm with Caspar)**
+**Aristides — shared columns (reviewed with Caspar's files in J1)**
 - [x] **S2** Write `clean_shared()` in `code/src/bark/clean_shared.py`: normalise `aspect`, `crew`, `survey_batch`, and any shared-column placeholders found in A6 and C7. Owned by Aristides, reviewed by Caspar.
+  → **Done:** `clean_shared.py`: `clean_categories()` (crew/batch spelling), `clean_aspect()` (`ASPECT_MAP` → N/E/S/W), `clean_measurements()` (rule 1: crew with median diameter > 100 → ÷ 10; rule 2: single diameter > 100 → ÷ 10; rule 3: height > 60 → ÷ 10; rule 4: height 0 → NaN; rule 5: outside [5, 100] cm / [5, 60] m → NaN). Same rules for all three files, idempotent. Why: log 2026-11-24 "Measurement rules moved into clean_shared()", 2026-11-30 "crew and survey_batch normalised…".
 
 **Caspar — `inspected_trees.csv` and `district_trees.csv`**
 - [x] **C1** Row counts; count infested vs healthy in `inspected_trees.csv` (this gives the **sample share**).
+  → **Done:** Inspected: 600 trees, 255 infested, 345 healthy → **sample share 255/600 = 0.425** (Task 4 needs it). District: 3667 trees. The notebook first printed 0.739 (= yes/no), corrected in J1.
 - [x] **C2** Summary statistics of numeric columns for both files; missing values; value counts of `bore_dust` in `district_trees.csv`.
+  → **Done:** Numeric summaries of both files. `bore_dust`: found 58, not found 271, empty 3338 (= not checked). Empty heights: 71 inspected, 375 district.
 - [x] **C3** Category counts `aspect`, `crew`, `survey_batch` for both files.
+  → **Done:** Same aspect spellings as in felled (`South`, `s `, `SÜD`) in both files; `crew` and `survey_batch` clean. Counts after cleaning are in the C9 draft.
 - [x] **C4** Map of inspected trees (`east` vs `north`), coloured by `infested`.
+  → **Done:** Map `east` vs `north` coloured by infested (report version `figures/inspected_map_infested.png`). Infested trees form clusters (west–centre and south-east); the eastern quarter is mostly healthy. Reason to test a kNN feature in Task 3.
 - [x] **C5** Correlation matrix of the numeric columns of `inspected_trees.csv`.
+  → **Done:** Correlation matrix (`figures/inspected_correlation.png`). `infested` correlates most with diameter (0.26) and height (0.26); diameter–height 0.93, so their odds ratios in Task 3 cannot be read separately. Site columns are linked through the terrain (north–altitude 0.63, north–water deficit −0.61).
 - [x] **C6** Box plots of tree and site properties for infested vs healthy trees.
+  → **Done:** Box plots infested vs healthy (`figures/inspected_properties_by_infested.png`). Size is the clearest signal (share infested 0.24 → 0.61 from smallest to largest diameter quartile); north aspect only 13 % infested; altitude weak; spruce share and water deficit no difference.
 - [x] **C7** List problems in both files, with raw-data evidence, including any encoding problems in `infested` and `bore_dust`.
+  → **Done:** Eight problems with evidence in both files: crew B in mm (141 / 924 rows), single mm diameters (1 / 9), heights in dm (1 / 10), height 0 (22 / 114), impossible small values, empty heights, aspect spellings, empty `bore_dust`. Several were found in the J1 review. Why: log 2026-11-24 "J1 review of Caspar's C1–C9".
 - [x] **C8** Write `clean_inspected()` (`code/src/bark/clean_inspected.py`) and `clean_district()` (`code/src/bark/clean_district.py`); check on `train/` only.
-- [x] **C9** Write the inspected/district part of report sections 2 and 3. Done 2026-11-30: `report/inspected_district_sections_2_3_draft.md`, figures from `code/notebooks/01_c9_figures.py`.
+  → **Done:** `clean_inspected()`: shared rules + `infested` → 1/0 (unknown → NaN) + `sample_share()`. `clean_district()`: shared rules + `bore_dust` → found / not found / NaN (NaN = not checked, needed by Tasks 4–5). Missing sizes filled by `estimate_size.py` (log-log, R² 0.87, both missing → train medians; `models/size_estimators.joblib`), replacing the row-order-dependent `interpolate()`. Why: log 2026-11-24 "clean_inspected / clean_district written…", "Size estimator…".
+- [x] **C9** Write the inspected/district part of report sections 2 and 3. Done 2026-11-30: `report/internal/inspected_district_sections_2_3_draft.md`, figures from `code/notebooks/01_c9_figures.py`.
+  → **Done:** Inspected/district part of sections 2 and 3: category and statistics tables, 5 figures with English labels (made by `notebooks/01_c9_figures.py`), evidence table of the 8 problems, "checked, no problem found" list. Corrects the notebook claim that a higher spruce share means more infestation (means 72.8 vs 72.6 %). Why: log 2026-11-30 "C9 written".
 
 **Joint (both)**
 - [x] **J1** Review each other's EDA and cleaning rules (read the notebooks and functions, ask questions). Aristides → Caspar done 2026-11-24 (fixes applied, notes in the code). Caspar → Aristides not required as a gate (decision 2026-11-30); Caspar reads the summary and can still reopen a rule.
+  → **Done:** Aristides → Caspar (2026-11-24): cleaning moved from the notebook into the package, missed unit problems fixed, `interpolate()` replaced, `bore_dust` kept as NaN, sample share corrected; review notes at the top of `clean_inspected.py` / `clean_district.py` and in notebook 01 Caspar.
 - [x] **J2** Integrate: one function that cleans all three files and returns the felling-list columns; confirm no missing values remain. Done 2026-11-30: `bark/prepare.py` (`prepare_felled`, `prepare_inspected`, `prepare_district`, `check_complete`) + `fit_models.py`.
-- [ ] **J3** Each member writes their own 2–3 sentence Task 1 discussion. Moved to report assembly (J7); Aristides' draft is already in `report/felled_sections_2_3_draft.md`.
+  → **Done:** `bark/prepare.py`: `prepare_felled/inspected/district` = clean + estimate + `fill_site()` safety net + `check_complete()`. Cleaned data are not saved as CSV; every task starts from these functions. `fit_models.py` refits all saved models from `train/`. A full audit of every column found no other problem (no duplicates, coordinates and site columns OK). Why: log 2026-11-30 "Task 1 audit…", "J2: prepare.py…", "fit_models.py…".
+- [ ] **J3** Each member writes their own 2–3 sentence Task 1 discussion. Moved to report assembly (J7); Aristides' draft is already in `report/internal/felled_sections_2_3_draft.md`.
 
 ### Status
 
-Update the checkboxes above as steps are finished, and say who did them in the commit message.
+Update the checkboxes above as steps are finished. Under each finished step add a `→ **Done:**` note (2–4 lines: what was done, where it is, key result, and which log entry explains why), and say who did it in the commit message.
 
 ## 5b. Tasks 2–5 — Models, Bayes, decisions (current work)
 
@@ -165,12 +186,19 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 
 **Aristides — Task 2, timber value `V`** (notebook `02_biomass_aristides.ipynb`, module `bark/biomass.py`)
 - [x] **A9** Two linear models: raw values and logarithms (power law). Residual plots of both; residuals against the other columns.
+  → **Done:** Notebook `02_biomass_aristides.ipynb`, `bark/biomass.py` (`make_raw_model`, `make_log_model`). Raw model: U-shaped residuals, negative predictions (down to −200 kg) for small trees. Log model (power law): flat residuals, exponents ≈ 2.1 (diameter) and 0.95 (height) ≈ stem volume d²·h. Only altitude shows a residual trend (r = 0.22). Figures `biomass_residuals_raw_vs_log.png`, `biomass_log_residuals_vs_columns.png`.
 - [x] **A10** 5-fold CV RMSE in kg (log model: `exp` back-transform before the RMSE). Baseline: mean biomass of the felled trees.
+  → **Done:** 5-fold CV (shuffled, `random_state=42`) on the 481 measured felled trees: baseline (mean) 350.8 kg, raw linear 114.7 kg, log linear 69.8 kg. The power law cuts the baseline error by 80 %.
 - [x] **A11** Does a site property help? CV RMSE with and without (`altitude_m`, `water_deficit_mm`, `spruce_share`, `aspect`).
+  → **Done:** Log model + altitude 69.1 kg; paired check (10 × 5-fold, same splits) → altitude better in 74 % of 50 folds, +2.3 % biomass per 100 m. Water deficit adds nothing on top of altitude; spruce share and aspect make it worse. District altitude range = felled range, so no extrapolation in that term.
 - [x] **A12** Compare district vs felled diameters and heights; list the district trees where the model must extrapolate.
+  → **Done:** Felled diameters 12.5–47.7 cm, heights 12.5–41.8 m; district up to 79.7 cm and 51.8 m. 425 district trees (11.6 %) outside the felled range, 422 thicker than 47.7 cm; they hold 38.7 % of the total V. Figure `biomass_extrapolation_range.png`.
 - [x] **A13** Random forest (fixed `random_state`). Plot both models' predictions against diameter for the district trees; where do they disagree, which one to trust.
+  → **Done:** Random forest (500 trees, `min_samples_leaf=3`, `random_state=42`): CV 74.2 kg. Inside the felled range it agrees with the power law (median gap 13 kg); beyond 47.7 cm it stays flat at about 1,400 kg (median gap 601 kg), while the power law grows with d²·h. We trust the power law there. Figure `biomass_rf_vs_powerlaw_district.png`.
 - [x] **A14** Choose the model, fit on all `train/` felled trees, save `models/biomass_model.joblib`, write `predict_biomass()`.
-- [x] **A15** Report section 4 + 2–3 sentence discussion. Draft: `report/section_4_biomass_draft.md` (2026-11-30).
+  → **Done:** Chosen: log(biomass) = −4.716 + 2.036 log d + 1.086 log h + 0.000230 altitude, fitted on the 481 measured felled trees (the 59 with values estimated from biomass are left out, to keep the target out of the inputs). `fit_biomass_model()` / `predict_biomass()` in `bark/biomass.py`, saved to `models/biomass_model.joblib` by `fit_models.py`. District V: CHF 6–1,146, median 85, total 494,381. Why: log 2026-11-30 "Task 2 (A9–A14)…", "Biomass model fitted only on measured felled trees".
+- [x] **A15** Report section 4 + 2–3 sentence discussion. Draft: `report/internal/section_4_biomass_draft.md` (2026-11-30).
+  → **Done:** Section 4 draft: data used, raw vs log, site properties, CV table, extrapolation, RF vs power law, formula, V summary, discussion. Figures 10–11 for the report, 12–13 optional.
 
 **Caspar — Task 3, infestation probability `p_model`** (notebook `03_infestation_caspar.ipynb`, module `bark/infestation.py`)
 - [ ] **C10** Logistic regression on standardized features (no `class_weight`). Odds ratios exp(w); read them with the correlations from C5.
@@ -223,7 +251,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 
 ## 7. Open decisions (to settle as a team)
 
-- Which tool writes the 8-page report (LaTeX, Typst or Word). Default: LaTeX in `report/`.
+- Which tool writes the 8-page report (LaTeX, Typst or Word). Default: LaTeX in `report/submission/`. (`report/internal/` stays Markdown.)
 - Exact placeholder values and encodings. These are decided by the Task 1 EDA, not in advance.
 - Whether `felling_list.csv` and `check_list.csv` are committed (default: git-ignored; they are regenerated by `predict.py`).
 - Whether the branch workflow in section 6 is accepted by both members.
@@ -609,6 +637,27 @@ reversed, add a new entry that references the old one):
 - **What:** `report/section_4_biomass_draft.md`: data used, raw vs log, site properties, CV table (Table 2), extrapolation, RF vs power law, chosen formula, V summary, discussion. Figures 10–11 proposed for the report, 12–13 optional (page limit). New number: the 425 district trees outside the felled size range hold 38.7 % of the total V (CHF 494,381 on `train/`).
 - **Why:** Report section 4 deliverable of Task 2.
 - **Affects:** `report/`, step A15
+
+### 2026-11-30 · Two report versions: internal (full) and submission (8 pages)
+- **Who:** Aristides (proposed by Aristides, set up with Claude); Caspar to follow
+- **Status:** DECIDED
+- **What:** `report/internal/` holds the full report: every number, figure, decision with reason, rejected alternatives and doubts, no page limit, Markdown. `report/submission/` holds the submitted report (≤ 8 pages + appendix), built from `internal/` by cutting only. The three existing drafts moved to `report/internal/` (figure paths updated). `report/README.md` describes the workflow and the file per section.
+- **Why:** The 8-page limit is already nearly used by sections 2–4 (about 3,460 words, 13 figures), but both members need the full context for the oral. One full version keeps the knowledge; the submitted version is a cut of it, so no number exists only in the short version.
+- **Affects:** `report/`, section 2 (layout), section 7, steps A15, C16, C19, A21, J7
+
+### 2026-11-30 · Step cards in report/internal/steps.md
+- **Who:** Aristides and Caspar (idea), set up by Aristides with Claude
+- **Status:** REVERSED (see entry "Step descriptions live in CLAUDE.md, not in steps.md")
+- **What:** Besides the topic-ordered report sections, `report/internal/steps.md` has one short card per step ID (what, where, key result, pointer to the full explanation). Cards written for all finished steps (S1–S2, A1–A15, C1–C9, J1–J3). Rule: when a step is finished, its owner adds the card.
+- **Why:** The team wanted a description of each step (A7, A8, …). The report sections explain topics, not steps; the cards give the step view without repeating the explanations.
+- **Affects:** `report/internal/steps.md`, `report/README.md`, all steps
+
+### 2026-11-30 · Step descriptions live in CLAUDE.md, not in steps.md
+- **Who:** Aristides (with Claude)
+- **Status:** DECIDED (REVERSES "Step cards in report/internal/steps.md", 2026-11-30)
+- **What:** `report/internal/steps.md` is deleted. Each finished step in sections 5 and 5b now has a `→ Done:` note under its checkbox (what, where, key result, pointer to the log entry with the reason).
+- **Why:** A separate file spread the same information over four places (task list, log, steps file, report drafts), so a changed number would have to be fixed in several files. Now: `CLAUDE.md` = what to do, what was done and why (one place); `report/internal/` = only the report text.
+- **Affects:** `CLAUDE.md` sections 5 and 5b, `report/README.md`
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 

@@ -27,7 +27,7 @@ Figure 1 shows the histograms of all numeric columns after cleaning. Diameter an
 unimodal distribution. Biomass is strongly right-skewed, with most trees below 500 kg and a long tail
 up to about 1700 kg. This skew is the reason for using logarithms in the power-law models of Task 2.
 
-![Histograms of the numeric columns after cleaning](../code/figures/felled_histograms_clean.png)
+![Histograms of the numeric columns after cleaning](../../code/figures/felled_histograms_clean.png)
 
 *Figure 1. Histograms of the numeric columns of the felled trees after cleaning and estimation (n = 540).
 Biomass is right-skewed, which motivates the logarithmic model in Task 2.*
@@ -35,7 +35,7 @@ Biomass is right-skewed, which motivates the logarithmic model in Task 2.*
 Figure 2 shows biomass against diameter before cleaning. The points form two separate clouds, which is
 the first sign of a unit problem.
 
-![Biomass against diameter, raw](../code/figures/felled_biomass_vs_diameter_raw.png)
+![Biomass against diameter, raw](../../code/figures/felled_biomass_vs_diameter_raw.png)
 
 *Figure 2. Biomass against diameter before cleaning. Two clouds: the right one is crew B, with diameters
 about ten times larger.*
@@ -83,11 +83,11 @@ After the repairs, the data have no missing values, the diameter and height dist
 and biomass against diameter forms one curved cloud (Figures 3 and 4). The estimated trees fall on the same
 trend as the observed ones, so the estimates do not form a separate group.
 
-![Biomass against diameter after cleaning](../code/figures/felled_biomass_vs_diameter_clean.png)
+![Biomass against diameter after cleaning](../../code/figures/felled_biomass_vs_diameter_clean.png)
 
 *Figure 3. Biomass against diameter after cleaning. Estimated trees (red) lie inside the observed cloud.*
 
-![Height against diameter after cleaning](../code/figures/felled_height_vs_diameter_clean.png)
+![Height against diameter after cleaning](../../code/figures/felled_height_vs_diameter_clean.png)
 
 *Figure 4. Height against diameter after cleaning. Estimated heights (red) follow the same trend as the
 observed ones.*
