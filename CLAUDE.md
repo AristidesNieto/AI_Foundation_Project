@@ -170,7 +170,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 - [x] **A12** Compare district vs felled diameters and heights; list the district trees where the model must extrapolate.
 - [x] **A13** Random forest (fixed `random_state`). Plot both models' predictions against diameter for the district trees; where do they disagree, which one to trust.
 - [x] **A14** Choose the model, fit on all `train/` felled trees, save `models/biomass_model.joblib`, write `predict_biomass()`.
-- [ ] **A15** Report section 4 + 2–3 sentence discussion.
+- [x] **A15** Report section 4 + 2–3 sentence discussion. Draft: `report/section_4_biomass_draft.md` (2026-11-30).
 
 **Caspar — Task 3, infestation probability `p_model`** (notebook `03_infestation_caspar.ipynb`, module `bark/infestation.py`)
 - [ ] **C10** Logistic regression on standardized features (no `class_weight`). Odds ratios exp(w); read them with the correlations from C5.
@@ -602,6 +602,13 @@ reversed, add a new entry that references the old one):
 - **What:** `uv add --dev nbformat nbclient` so notebooks can be built and executed from the command line. Dev group only; `predict.py` does not need them.
 - **Why:** Reproducible notebook outputs.
 - **Affects:** `code/pyproject.toml`, `code/uv.lock`
+
+### 2026-11-30 · A15: report section 4 drafted
+- **Who:** Aristides (with Claude)
+- **Status:** DECIDED
+- **What:** `report/section_4_biomass_draft.md`: data used, raw vs log, site properties, CV table (Table 2), extrapolation, RF vs power law, chosen formula, V summary, discussion. Figures 10–11 proposed for the report, 12–13 optional (page limit). New number: the 425 district trees outside the felled size range hold 38.7 % of the total V (CHF 494,381 on `train/`).
+- **Why:** Report section 4 deliverable of Task 2.
+- **Affects:** `report/`, step A15
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
