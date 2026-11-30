@@ -90,10 +90,25 @@ def clean_measurements(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def clean_categories(df: pd.DataFrame) -> pd.DataFrame:
+    """Normalise crew and survey_batch so the same category is always written the same way.
+
+    train/ has only A-D and 1-4 (no problem found), but clean_measurements() groups by
+    crew, so "b" or "B " in a new file must not form a separate crew.
+    - crew: strip spaces, upper case.
+    - survey_batch: numeric; a value that is not a number becomes NaN (not used by any model).
+    """
+    out = df.copy()
+    out["crew"] = out["crew"].astype("string").str.strip().str.upper()
+    out["survey_batch"] = pd.to_numeric(out["survey_batch"], errors="coerce")
+    return out
+
+
 def clean_shared(df: pd.DataFrame) -> pd.DataFrame:
     """Return a cleaned copy of df with the shared columns repaired.
 
-    1. aspect: see clean_aspect().
-    2. diameter_cm, height_m: see clean_measurements().
+    1. crew, survey_batch: see clean_categories().
+    2. aspect: see clean_aspect().
+    3. diameter_cm, height_m: see clean_measurements().
     """
-    return clean_measurements(clean_aspect(df))
+    return clean_measurements(clean_aspect(clean_categories(df)))

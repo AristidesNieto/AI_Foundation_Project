@@ -50,7 +50,7 @@ comes from the raw data, and the repair is a rule in the cleaning code, not a ma
 
 1. **Diameters in millimetres for crew B.** Evidence: all 136 diameters above 100 cm belong to crew B, and
    crew B has no diameter below 100 cm. In Figure 2, the right cloud has the same shape as the left one,
-   with diameters about ten times larger. Repair: divide crew B's diameters by 10 (`clean_felled`).
+   with diameters about ten times larger. Repair: a crew whose median diameter is above 100 has all its diameters divided by 10 (`clean_shared`; the rule uses the median, not the crew name, so it also works on new files). In `train/` this is crew B in all three files.
    After the repair, diameters range from 12.5 to 47.9 cm, and the two clouds merge into one (Figure 3).
 
 2. **Height 0 as a placeholder.** Evidence: 18 trees have `height_m` = 0, spread over all four crews. A

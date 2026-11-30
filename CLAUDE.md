@@ -32,7 +32,9 @@ AI_FoPrjt/
 │   ├── pyproject.toml     dependencies (managed with uv)
 │   ├── uv.lock            locked versions — commit it
 │   ├── predict.py         entry point: uv run predict.py <district file> <facts file>
-│   ├── src/bark/          cleaning and model code (importable package "bark")
+│   ├── fit_models.py      refits every saved model on train/: uv run fit_models.py ../train
+│   ├── src/bark/          cleaning and model code (importable package "bark");
+│   │                      prepare.py = Task 1 end to end (prepare_felled/inspected/district)
 │   ├── models/            saved fitted models (handout: hand them in)
 │   ├── notebooks/         exploratory analysis (EDA) notebooks
 │   └── figures/           plots used in the report
@@ -92,7 +94,7 @@ are least sure of.
 Owner = who does the work. Both review the other's steps (step J1).
 
 **Shared (both, at the start)**
-- [ ] **S1** Agree the column contract (section 3) and the rule for each shared column. Recorded in `code/src/bark/schema.py`.
+- [x] **S1** Agree the column contract (section 3) and the rule for each shared column. Recorded in `code/src/bark/schema.py`. Closed by Aristides 2026-11-30 without a separate approval (see log).
 
 **Aristides — `felled_trees.csv`**
 - [x] **A1** Load `train/felled_trees.csv`; row count, dtypes, missing values per column.
@@ -116,12 +118,12 @@ Owner = who does the work. Both review the other's steps (step J1).
 - [x] **C6** Box plots of tree and site properties for infested vs healthy trees.
 - [x] **C7** List problems in both files, with raw-data evidence, including any encoding problems in `infested` and `bore_dust`.
 - [x] **C8** Write `clean_inspected()` (`code/src/bark/clean_inspected.py`) and `clean_district()` (`code/src/bark/clean_district.py`); check on `train/` only.
-- [x] **C9** Write the inspected/district part of report sections 2 and 3. (Notebook text exists; needs numbers and the evidence table before it goes into the report, see log 2026-11-24.)
+- [x] **C9** Write the inspected/district part of report sections 2 and 3. Done 2026-11-30: `report/inspected_district_sections_2_3_draft.md`, figures from `code/notebooks/01_c9_figures.py`.
 
 **Joint (both)**
-- [ ] **J1** Review each other's EDA and cleaning rules (read the notebooks and functions, ask questions). Aristides → Caspar done 2026-11-24 (fixes applied, notes in the code); Caspar → Aristides still open.
-- [ ] **J2** Integrate: one function that cleans all three files and returns the felling-list columns; confirm no missing values remain.
-- [ ] **J3** Each member writes their own 2–3 sentence Task 1 discussion.
+- [x] **J1** Review each other's EDA and cleaning rules (read the notebooks and functions, ask questions). Aristides → Caspar done 2026-11-24 (fixes applied, notes in the code). Caspar → Aristides not required as a gate (decision 2026-11-30); Caspar reads the summary and can still reopen a rule.
+- [x] **J2** Integrate: one function that cleans all three files and returns the felling-list columns; confirm no missing values remain. Done 2026-11-30: `bark/prepare.py` (`prepare_felled`, `prepare_inspected`, `prepare_district`, `check_complete`) + `fit_models.py`.
+- [ ] **J3** Each member writes their own 2–3 sentence Task 1 discussion. Moved to report assembly (J7); Aristides' draft is already in `report/felled_sections_2_3_draft.md`.
 
 ### Status
 
@@ -516,6 +518,69 @@ reversed, add a new entry that references the old one):
 - **What:** Presentation and submission: **Wednesday 2026-12-16**. Team goal: finish about one week earlier (**2026-12-09**), the last week only for oral preparation. Timeline: by 12-01 Task 2 + Task 3 done, Task 1 leftovers (S1, J1, J2, J3) closed; by 12-04 Task 4 + Task 5 + `predict.py` (J4) run end to end on `train/`; by 12-08 cross-review (J5), `test/` comparison (J6), report draft (J7); 12-09 final PDF; 12-09 to 12-16 oral prep (each explains the whole pipeline).
 - **Why:** 31 steps left in about 15 days; Task 1 took three weeks, so the pace must about double, with Tasks 2 and 3 in parallel.
 - **Affects:** sections 5, 5b
+
+### 2026-11-30 · Task 1 audit: every column of train/ checked
+- **Who:** Aristides (with Claude)
+- **Status:** DECIDED (facts from `train/`)
+- **What:** All columns of the three raw files re-checked against the handout's list of typical problems. Problems found are exactly the ones already handled (aspect spellings; diameters in mm for a whole crew and for single rows; heights in dm; height 0 placeholder; heights < 5 m and diameters < 5 cm; empty heights; `infested`/`bore_dust` labels). **No problem** in: `tree_id` (all 7 characters, no duplicate within or across files), duplicate rows (none, also not when `tree_id` is ignored), `crew` (A–D), `survey_batch` (1–4, evenly spread over crews), `east`/`north` (all in one 2.5 × 2.5 km square, no two trees on the same point), `altitude_m` (905–1451 m), `spruce_share` (35–100 in steps of 5), `water_deficit_mm` (67–156). Spatial check: each site value against the median of its 10 nearest trees; largest gaps (altitude 38 m, water deficit 40 mm) are on a sharp, smooth natural gradient, not single wrong rows, and the mean gap is the same for every crew and batch (no crew or batch with shifted coordinates). After cleaning, the height–diameter and biomass–diameter residuals have the same mean for every crew and batch (no hidden unit problem left).
+- **Why:** Handout Task 1: "check every column of every file" and show evidence; the report must also say which problems were looked for and not found.
+- **Affects:** report section 3, step J1
+
+### 2026-11-30 · crew and survey_batch normalised in clean_shared()
+- **Who:** Aristides (with Claude); Caspar to review (J1)
+- **Status:** DECIDED
+- **What:** New `clean_categories()` in `clean_shared.py`, run first: `crew` → strip + upper case; `survey_batch` → number (non-numbers NaN). No change on `train/` (checked: cleaned output identical).
+- **Why:** The crew-median unit rule groups by `crew`; a spelling like `" b"` in a new file would otherwise form its own crew and escape the mm fix. CLAUDE.md S2 already listed crew and survey_batch as part of the shared cleaning.
+- **Affects:** `code/src/bark/clean_shared.py`
+
+### 2026-11-30 · Safety net for aspect, site columns and coordinates
+- **Who:** Aristides (with Claude); Caspar to review (J1)
+- **Status:** DECIDED
+- **What:** `fill_site()` in `estimate_size.py`: any NaN left in `aspect` gets the train mode (S); any NaN in `east`, `north`, `altitude_m`, `spruce_share`, `water_deficit_mm` gets the train median. Values are stored in `size_estimators.joblib` (key `site_fallback`). On `train/` nothing is filled (no NaN there).
+- **Why:** Handout: every cell of `felling_list.csv` must hold a value, and Task 3 cannot predict with NaN inputs. An unknown aspect spelling in `test/` would otherwise end as NaN. The handout says no rules are needed for problems `train/` does not show, so this is only a fallback, not a repair rule; a median is a weak estimate, which is acceptable for a case we have not seen.
+- **Affects:** `code/src/bark/estimate_size.py`, `code/models/size_estimators.joblib`
+
+### 2026-11-30 · J2: prepare.py, one entry point per file; no cleaned CSV files
+- **Who:** Aristides (with Claude); Caspar to review
+- **Status:** DECIDED
+- **What:** `bark/prepare.py`: `prepare_felled(raw, felled_models)`, `prepare_inspected(raw, size_models)`, `prepare_district(raw, size_models)` run cleaning + estimation + safety net and then `check_complete()`, which raises if a model input is still missing. Cleaned data are **not** saved as CSV: notebooks, Tasks 2–5 and `predict.py` call these functions on the raw file. On `train/`: felled 540, inspected 600, district 3667 rows; only `bore_dust` has NaN (3338 = not checked, on purpose). `infested` keeps NaN for unknown labels; Task 3 drops those rows when fitting.
+- **Why:** `predict.py` must apply the same cleaning to `test/` and `test_exam/`; a saved cleaned CSV would be a second copy that can get out of date. Answers Caspar's question (2026-11-30) on where the cleaned data are.
+- **Affects:** `code/src/bark/prepare.py`, step J2, Tasks 2–5 (start from `prepare_*`)
+
+### 2026-11-30 · fit_models.py: the code that fits the saved models
+- **Who:** Aristides (with Claude)
+- **Status:** DECIDED
+- **What:** `code/fit_models.py` (`uv run fit_models.py ../train`) refits and saves `felled_estimators.joblib` and `size_estimators.joblib` from `train/`. Refitting gives identical coefficients and medians to the files saved on 2026-11-03 / 2026-11-24 (checked). Tasks 2 and 3 add their model fits to this script.
+- **Why:** Handout deliverable: "the code that fits your models, your saved models". Until now the size estimators were saved from an interactive session and no file in the repo recreated them.
+- **Affects:** `code/fit_models.py`, `code/models/`, steps A14, C15
+
+### 2026-11-30 · Felled "missing both" case: keep the error
+- **Who:** Aristides (with Claude)
+- **Status:** DECIDED (closes the open item of 2026-11-03)
+- **What:** `estimate_missing()` still raises if a felled tree misses both diameter and height.
+- **Why:** Felled trees are only used to fit models on `train/`, never processed by `predict.py`, and `train/` has no such row. A loud error is safer than a silent guess in training data. District and inspected trees use `estimate_size()`, which handles the case with train medians.
+- **Affects:** `code/src/bark/clean_felled.py`
+
+### 2026-11-30 · Task 1 status after the audit
+- **Who:** Aristides (with Claude)
+- **Status:** PROPOSED (to do)
+- **What:** Code side of Task 1 is complete (J2 done). Still open: **S1** Caspar agrees `schema.py`; **J1** Caspar reviews Aristides' part and the 2026-11-30 changes; **J3** each member's 2–3 sentence discussion; **C9** inspected/district report text needs numbers, English plot labels and the evidence table; report section 3 needs a "checked, no problem found" line for the site columns, coordinates and duplicates (audit entry above). None of these blocks Tasks 2 and 3.
+- **Why:** Hand-off.
+- **Affects:** section 5
+
+### 2026-11-30 · C9 written: inspected/district report sections 2 and 3
+- **Who:** Aristides (with Claude), from Caspar's EDA notebook and the J1 review
+- **Status:** DECIDED
+- **What:** `report/inspected_district_sections_2_3_draft.md` with numbers, evidence table (8 problems) and a "checked, no problem found" list. Five figures with English labels: `inspected_district_diameter_by_crew_raw.png`, `inspected_map_infested.png`, `inspected_correlation.png`, `inspected_properties_by_infested.png`, `inspected_district_histograms_clean.png`, made by `code/notebooks/01_c9_figures.py` from `bark.prepare`. Key numbers: sample share 255/600 = 0.425; infested share by diameter quartile 0.24 → 0.61; north aspect 0.13 infested vs 0.41–0.55 elsewhere; corr(diameter, height) = 0.93. The notebook claim "higher spruce share → more infested" is not supported (means 72.8 vs 72.6 %, r = 0.01) and is corrected in the text. Felled draft problem 1 updated to the crew-median rule.
+- **Why:** C9 needed numbers, English plots and the evidence table before going into the report (log 2026-11-24).
+- **Affects:** `report/`, `code/figures/`, `code/notebooks/01_c9_figures.py`, step C9
+
+### 2026-11-30 · Task 1 declared complete
+- **Who:** Aristides
+- **Status:** DECIDED
+- **What:** Task 1 is closed so the team can start Tasks 2 and 3. S1 (schema) and J1 (Caspar → Aristides review) are closed without a separate approval step; Caspar gets a written summary of all changes and can still reopen any rule. J3 (each member's 2–3 sentence discussion) moves to report assembly (J7). Supersedes the "Still open" items of the entries "Task 1 status after the audit" (2026-11-30) and "Still open after the review" (2026-11-24).
+- **Why:** Deadline (Task 2 + 3 due 2026-12-01); the code side and the report text of Task 1 are done and verified on `train/`.
+- **Affects:** section 5 (S1, J1, J3, C9), section 8
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
