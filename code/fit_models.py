@@ -5,7 +5,7 @@ Usage (from the code/ folder):
 
 The handout asks for "the code that fits your models" next to predict.py.
 predict.py never refits; it only loads what this script saves.
-Tasks 2 and 3 add their model fits here (biomass_model, infestation_model).
+Task 3 adds its model fit here (infestation_model).
 """
 
 import sys
@@ -13,11 +13,17 @@ from pathlib import Path
 
 import pandas as pd
 
+from bark.biomass import fit_biomass_model
 from bark.clean_district import clean_district
 from bark.clean_felled import clean_felled, fit_estimators
 from bark.clean_inspected import clean_inspected
 from bark.estimate_size import fit_size_estimators
-from bark.models_io import FELLED_ESTIMATORS_PATH, SIZE_ESTIMATORS_PATH, save_estimators
+from bark.models_io import (
+    BIOMASS_MODEL_PATH,
+    FELLED_ESTIMATORS_PATH,
+    SIZE_ESTIMATORS_PATH,
+    save_estimators,
+)
 
 
 def main(train_dir: str) -> None:
@@ -30,6 +36,10 @@ def main(train_dir: str) -> None:
     save_estimators(fit_estimators(felled), FELLED_ESTIMATORS_PATH)
     save_estimators(fit_size_estimators([felled, inspected, district]), SIZE_ESTIMATORS_PATH)
     print(f"saved {FELLED_ESTIMATORS_PATH.name}, {SIZE_ESTIMATORS_PATH.name}")
+
+    # Task 2: biomass model (power law + altitude), fitted on observed felled trees only.
+    save_estimators(fit_biomass_model(felled), BIOMASS_MODEL_PATH)
+    print(f"saved {BIOMASS_MODEL_PATH.name}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,23 @@
+# Report: two versions
+
+| Folder | Version | Audience | Rules |
+|---|---|---|---|
+| `internal/` | **Full report** (project dossier) | Aristides and Caspar: oral preparation, hand-over between sessions | No page limit. Every number, every figure, every decision with its reason, alternatives we rejected, open doubts. Markdown. |
+| `submission/` | **Submitted report** | Examiners | At most 8 A4 pages + optional appendix, handout section order 1–10, 12 pt body, captions and axis labels with units. Built from `internal/` by cutting, never with new content. Tool still open (CLAUDE.md section 7). |
+
+**Workflow:** write each section in `internal/` first (owner of the task), then condense it into `submission/`.
+Any number in `submission/` must also appear in `internal/`. If a number changes, change it in `internal/` first.
+
+Step-by-step descriptions (what was done in A7, C8, …) are not here: they are under each step in `CLAUDE.md`, sections 5 and 5b. `internal/` holds only the report text.
+
+## internal/ files
+
+| Report section | File | Owner | Status |
+|---|---|---|---|
+| 2, 3 (felled) | `felled_sections_2_3_draft.md` | Aristides | draft |
+| 2, 3 (inspected, district) | `inspected_district_sections_2_3_draft.md` | Caspar (written by Aristides) | draft |
+| 4 Timber value | `section_4_biomass_draft.md` | Aristides | draft |
+| 5 Infestation probability | — | Caspar | to do (C16) |
+| 6 Correcting the probabilities | — | Caspar | to do (C19) |
+| 7 Decision and field checks | — | Aristides | to do (A21) |
+| 1, 8, 9, 10 | — | both | to do (J6, J7) |
