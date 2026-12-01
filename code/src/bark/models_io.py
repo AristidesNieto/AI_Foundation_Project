@@ -17,6 +17,9 @@ SIZE_ESTIMATORS_PATH = Path(__file__).resolve().parents[2] / "models" / "size_es
 # Task 2: biomass model (bark.biomass.fit_biomass_model).
 BIOMASS_MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "biomass_model.joblib"
 
+# Task 3: infestation model (bark.infestation.fit_infestation_model), with the sample share.
+INFESTATION_MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "infestation_model.joblib"
+
 
 def save_estimators(models: dict, path: Path = FELLED_ESTIMATORS_PATH) -> None:
     """Write a fitted model (or dict of models) to a joblib file."""
