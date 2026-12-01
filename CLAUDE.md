@@ -201,13 +201,19 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
   → **Done:** Section 4 draft: data used, raw vs log, site properties, CV table, extrapolation, RF vs power law, formula, V summary, discussion. Figures 10–11 for the report, 12–13 optional.
 
 **Caspar — Task 3, infestation probability `p_model`** (notebook `03_infestation_caspar.ipynb`, module `bark/infestation.py`)
-- [ ] **C10** Logistic regression on standardized features (no `class_weight`). Odds ratios exp(w); read them with the correlations from C5.
-- [ ] **C11** kNN on the coordinates for several k; mean 5-fold CV log-loss per k; choose k.
-- [ ] **C12** kNN feature (share of infested among the k nearest inspected trees): `cross_val_predict` for inspected trees; all `train/` inspected trees as neighbours for district trees.
-- [ ] **C13** Evaluate each model with CV: confusion matrix, precision and recall at 0.5, ROC/AUC, log-loss. Baseline: every tree gets the sample share.
-- [ ] **C14** Calibration plot per model (5 bins, with tree counts per bin), using `cross_val_predict(..., method='predict_proba')`.
-- [ ] **C15** Choose the model, fit on all `train/` inspected trees, save `models/infestation_model.joblib` (with sample share and neighbour data), write `predict_p_model()`.
-- [ ] **C16** Report section 5 + 2–3 sentence discussion.
+- [x] **C10** Logistic regression on standardized features (no `class_weight`). Odds ratios exp(w); read them with the correlations from C5.
+  → **Done:** `bark/infestation.py` (`make_logistic`, `odds_ratios`), notebook `03_infestation_caspar.ipynb`. CV log-loss 0.639, AUC 0.666 (baseline 0.682). Odds ratios: aspect N 0.35 vs E, W 1.83, height 1.46, diameter 1.22, altitude 1.21 per SD; spruce share, water deficit ≈ 1. Diameter/height (r 0.93) only readable together: bigger trees riskier. Figure `infestation_odds_ratios.png`. Why: log 2026-12-01 "Task 3 (C10–C15)…".
+- [x] **C11** kNN on the coordinates for several k; mean 5-fold CV log-loss per k; choose k.
+  → **Done:** k = 3…100; lowest mean log-loss at **k = 30** (0.583, AUC 0.763). Small k gives p = 0/1 → log-loss 4.0 (k = 3). Figure `infestation_knn_k_logloss.png`.
+- [x] **C12** kNN feature (share of infested among the k nearest inspected trees): `cross_val_predict` for inspected trees; all `train/` inspected trees as neighbours for district trees.
+  → **Done:** `KNNShare` transformer: `fit_transform` = out-of-fold share (never own neighbour), `transform` = all fitted trees as neighbours; inside the pipeline, so the outer CV has no leak either. Feature k = 15 (lowest log-loss of the whole model, 0.5325; k 20: 0.5334). With it, W and altitude lose their effect (they stood for location); N stays 0.46.
+- [x] **C13** Evaluate each model with CV: confusion matrix, precision and recall at 0.5, ROC/AUC, log-loss. Baseline: every tree gets the sample share.
+  → **Done:** Stratified 5-fold, `random_state=42`. Log-loss / AUC: baseline 0.682 / 0.5; logistic 0.639 / 0.666; kNN 0.583 / 0.763; **logistic + kNN 0.532 / 0.801** (precision 0.71, recall 0.68 at 0.5). Figure `infestation_roc.png`.
+- [x] **C14** Calibration plot per model (5 bins, with tree counts per bin), using `cross_val_predict(..., method='predict_proba')`.
+  → **Done:** All three models within ±0.1 in every bin. Chosen model within 0.03 in 4 bins, top bin 0.07 too low (54 trees). kNN slightly too high at 0.2–0.6. No adjustment. Figure `infestation_calibration.png`.
+- [x] **C15** Choose the model, fit on all `train/` inspected trees, save `models/infestation_model.joblib` (with sample share and neighbour data), write `predict_p_model()`.
+  → **Done:** Logistic regression + kNN share (k = 15), fitted by `fit_models.py` on 600 trees; bundle = model (neighbour coordinates + labels inside `KNNShare`) + `sample_share` 0.425 + `n_trees`. `predict_p_model(df, bundle)`. District p_model 0.013–0.947, mean 0.33; never 0 or 1.
+- [ ] **C16** Report section 5 + 2–3 sentence discussion. Draft (without discussion): `report/internal/section_5_infestation_draft.md` (2026-12-01). Open: Caspar's discussion after the walk-through.
 
 **Caspar — Task 4, Bayes correction** (module `bark/bayes.py`)
 - [ ] **C17** `compute_p_prior()` (Step 1). Answer the handout question: what happens at `p_model` = 0 or 1, and can our model output that?
@@ -658,6 +664,27 @@ reversed, add a new entry that references the old one):
 - **What:** `report/internal/steps.md` is deleted. Each finished step in sections 5 and 5b now has a `→ Done:` note under its checkbox (what, where, key result, pointer to the log entry with the reason).
 - **Why:** A separate file spread the same information over four places (task list, log, steps file, report drafts), so a changed number would have to be fixed in several files. Now: `CLAUDE.md` = what to do, what was done and why (one place); `report/internal/` = only the report text.
 - **Affects:** `CLAUDE.md` sections 5 and 5b, `report/README.md`
+
+### 2026-12-01 · Task 3 (C10–C15): code written ahead, walk-through afterwards
+- **Who:** Caspar (decision); code written by Claude for Caspar
+- **Status:** DECIDED
+- **What:** Because of other deadlines, Claude wrote the Task 3 code, notebook and report draft first, so Aristides can continue (Task 4/5, `predict.py`). Caspar goes through every step with Claude afterwards and writes the C16 discussion himself.
+- **Why:** Keep the timeline (Task 3 due 2026-12-01) without Caspar losing the understanding needed for the oral.
+- **Affects:** steps C10–C16, J5
+
+### 2026-12-01 · Task 3 model chosen: logistic regression + kNN neighbour share (k = 15)
+- **Who:** Caspar (with Claude)
+- **Status:** DECIDED
+- **What:** `bark/infestation.py`, notebook `code/notebooks/03_infestation_caspar.ipynb`, model `code/models/infestation_model.joblib` (fitted by `fit_models.py`). Features: diameter, height, altitude, spruce share, water deficit (standardized), aspect (one-hot, ref. E), plus the share of infested among the 15 nearest inspected trees (standardized). 5-fold stratified CV, `random_state=42`, mean log-loss over folds: baseline 0.682, logistic 0.639, kNN (k = 30) 0.583, **logistic + kNN 0.532**; AUC 0.500 / 0.666 / 0.763 / **0.801**. All three calibrated within ±0.1 per bin.
+- **Why:** (1) Lowest log-loss and highest AUC, and calibrated (handout: Task 4 needs calibrated p). (2) k for kNN alone (30) and for the feature (15) each chosen by lowest mean CV log-loss, as the handout asks. (3) Leakage: the feature for inspected trees is out-of-fold (`cross_val_predict` inside `KNNShare.fit_transform`); because it sits in the pipeline, the outer CV recomputes it per fold. (4) The bundle stores the 600 neighbours (inside the fitted `KNNShare`) and the sample share 0.425, so `predict.py` needs only the district file and `facts.yaml`. (5) Logistic output is never 0 or 1 (C17 question).
+- **Affects:** `code/src/bark/infestation.py`, `code/src/bark/models_io.py` (`INFESTATION_MODEL_PATH`), `code/fit_models.py`, `code/models/`, figures `infestation_*.png`, `report/internal/section_5_infestation_draft.md`, Task 4 (uses `p_model`, `sample_share`)
+
+### 2026-12-01 · Other saved models not re-committed after fit_models.py
+- **Who:** Caspar (with Claude)
+- **Status:** DECIDED
+- **What:** Running `fit_models.py` rewrites all four model files. The three existing ones (felled, size, biomass) give identical coefficients and predictions to the committed files, but different bytes, so they were restored from git and only `infestation_model.joblib` is committed.
+- **Why:** Keep the commit limited to Task 3; no change in content.
+- **Affects:** `code/models/`
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 

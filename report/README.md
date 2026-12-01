@@ -17,7 +17,7 @@ Step-by-step descriptions (what was done in A7, C8, …) are not here: they are 
 | 2, 3 (felled) | `felled_sections_2_3_draft.md` | Aristides | draft |
 | 2, 3 (inspected, district) | `inspected_district_sections_2_3_draft.md` | Caspar (written by Aristides) | draft |
 | 4 Timber value | `section_4_biomass_draft.md` | Aristides | draft |
-| 5 Infestation probability | — | Caspar | to do (C16) |
+| 5 Infestation probability | `section_5_infestation_draft.md` | Caspar | draft (discussion open) |
 | 6 Correcting the probabilities | — | Caspar | to do (C19) |
 | 7 Decision and field checks | — | Aristides | to do (A21) |
 | 1, 8, 9, 10 | — | both | to do (J6, J7) |
