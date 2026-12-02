@@ -221,6 +221,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 - [x] **C18** `compute_p()` (Step 2) with sensitivity and specificity from `facts.yaml`; trees without a check keep `p_prior`.
   → **Done:** `compute_p()` + `bayes_dust()` (one result type, reused for the C19 tree diagram). 58 "found": mean 0.135 → 0.392; 271 "not found": 0.085 → 0.036; 3338 unchecked keep p_prior. Unknown labels raise.
 - [ ] **C19** Tree diagram with numbers for one tree of the check list (needs A19); discussion whether bore dust depends only on infestation (weather, crew, old bark). Report section 6 + discussion.
+  → **Diagram done** (Claude with Aristides): `figures/bayes_tree_diagram.png`, notebook 05. Tree T429946 (first of the check list, the most valuable district tree, V CHF 1,146): p = p_prior 0.115, break-even 0.113 (felled now, just above). Joint: 0.0771 / 0.0380 / 0.1062 / 0.7787; Pr(found) 0.183; Pr(inf | found) 0.421 → fell; Pr(inf | no dust) 0.047 → leave. Open: report section 6 and Caspar's discussion.
 
 **Aristides — Task 5, decisions and field checks** (notebook `05_decision_aristides.ipynb`, module `bark/decide.py`)
 - [x] **A16** Felling rule p × (L × V + S) > F, at most K trees (if more qualify: keep the K with the largest expected net saving — handout line 135, decided 2026-12-02). Number felled; expected net saving.
@@ -241,7 +242,8 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
   → **Done:** `compare_lists()` in `bark/decide.py` (table in notebook 05 still to write). Share × 2: 516 qualify, **K binds**, 335 felled (+116 / −0), net saving 32,423, plan loss 123,091. F × 1.5: 107 felled (+0 / −112), net saving 6,654, plan loss 82,048. Why: log 2026-12-02 "Task 5 (A18–A19)…".
 - [x] **A19** Value of a bore-dust check per unchecked tree; top M to `check_list.csv`; explain the ranking.
   → **Done:** `check_values()`, `check_list()` in `bark/decide.py`. 1,465 of 3,338 unchecked trees have value > 0; top 60: CHF 40.9 → 29.2 (sum 1,925). Ranking: p close to the break-even probability (median gap 0.012, so a result flips the decision) and high V (median 285, more at stake). 30 of the 60 are in the felling list.
-- [ ] **A20** One map: felled trees and trees to check.
+- [x] **A20** One map: felled trees and trees to check.
+  → **Done:** `figures/decision_map.png` (notebook `05_decision_aristides.ipynb`, which also has every A16–A19 table and the figures `decision_p_vs_V.png`, `decision_check_value.png`). Felled trees follow the infestation clusters of C4 (west–centre, north-east, south-east); the check list sits at the edges of these clusters.
 - [ ] **A21** Report section 7 + 2–3 sentence discussion.
 
 **Joint (both)**
@@ -754,6 +756,13 @@ reversed, add a new entry that references the old one):
 - **What:** `predict.py` (J4) keeps every input row, also duplicated `tree_id`s (only a warning). If any cell of `felling_list.csv` is still empty, or the row count differs from the input, it stops with an error instead of writing the file. Output goes to the `code/` folder (next to the script), whatever the working directory. Floats written with pandas' default full precision.
 - **Why:** The office needs one row per district tree; the cleaning already fills every value with a best estimate (Task 1), so an empty cell means a new kind of problem, and a clear error is better than a list filled with wrong values.
 - **Affects:** `code/predict.py`, step J4
+
+### 2026-12-02 · Notebook 05 and figures for Tasks 4–5
+- **Who:** Claude with Aristides
+- **Status:** DECIDED
+- **What:** `code/notebooks/05_decision_aristides.ipynb` (built and executed from the command line) runs `predict.run()` on the `train/` district, so its numbers are exactly those of `predict.py`; it holds A16–A19 tables, A20 map and the C19 tree diagram. Figures: `decision_p_vs_V.png` (trees in the (V, p) plane with the break-even curve), `decision_check_value.png` (check value against p − break-even, coloured by V), `decision_map.png`, `bayes_tree_diagram.png`. C19 tree: first tree of the check list (T429946).
+- **Why:** Report sections 6 and 7 need these tables and figures; the handout asks for the tree diagram of a check-list tree and one map.
+- **Affects:** `code/notebooks/`, `code/figures/`, steps A16–A20, C19
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
