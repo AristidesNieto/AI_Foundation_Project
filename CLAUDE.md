@@ -786,6 +786,13 @@ reversed, add a new entry that references the old one):
 - **Why:** The thinnest real tree in `train/` is 12.4 cm, so a diameter in mm is always > 100 and the row rule already catches every crew B value (124–784). The crew rule added nothing on `train/` and only a risk on new data (a row already in cm inside a mm crew would become 10× too small). Simpler to explain in the oral. Remaining unhandled case: a tree under 10 cm measured in mm (never seen; would stay as e.g. 95 cm).
 - **Affects:** `code/src/bark/clean_shared.py`, review notes in `clean_inspected.py` and `clean_district.py`, `report/internal/felled_sections_2_3_draft.md` (problem 1), `report/internal/inspected_district_sections_2_3_draft.md` (table row 1), CLAUDE.md S2 note
 
+### 2026-12-03 · PR #8 merged without Caspar's review
+- **Who:** Aristides
+- **Status:** DECIDED
+- **What:** PR #8 (Tasks 4–5, `predict.py`, notebook 05, report sections 6–7 drafts, crew-rule removal) is merged into `main` by Aristides without waiting for Caspar's review. Caspar reviews the merged code in the J5 walk-through and can reopen anything; the pipeline is NOT frozen yet and `test/` is still closed.
+- **Why:** Same reason as PR #3 (2026-11-24): keep `main` up to date so Caspar starts from the finished pipeline. Deviation from section 6 (review before merge), recorded here.
+- **Affects:** section 6, steps J5, J6
+
 ## 9. GitHub workflow guide (read this if you are new to git)
 
 Repository: `https://github.com/AristidesNieto/AI_Foundation_Project`
