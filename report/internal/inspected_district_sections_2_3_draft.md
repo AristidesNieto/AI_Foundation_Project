@@ -83,7 +83,7 @@ code (`clean_shared`, `clean_inspected`, `clean_district`, `estimate_size`), app
 
 | # | Problem | Evidence in the raw data (inspected / district) | Repair |
 |---|---|---|---|
-| 1 | Crew B diameters in mm | all 141 / 924 crew B diameters above 100 "cm"; crew B median 333 / 308, other crews about 30 (Figure 9) | crew with median diameter > 100: all its diameters ÷ 10 |
+| 1 | Crew B diameters in mm | all 141 / 924 crew B diameters above 100 "cm"; crew B median 333 / 308, other crews about 30 (Figure 9) | diameter > 100: ÷ 10 (same rule as problem 2; crew B values are 124–784, all above 100) |
 | 2 | Single diameters in mm, other crews | 1 / 9 rows, 174–589; e.g. T759315 (crew C) 589, T698991 (crew D) 427 with height 30.0 m | single diameter > 100: ÷ 10 |
 | 3 | Heights in dm | 1 / 10 rows, 179–373 m; e.g. T360431 273 m with diameter 34.7 cm | height > 60 m: ÷ 10 |
 | 4 | Height 0 as placeholder | 22 / 114 rows, all crews | 0 → missing, estimated |

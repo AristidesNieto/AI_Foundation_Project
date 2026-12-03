@@ -28,7 +28,7 @@ ASPECT_MAP = {
 
 # Plausible ranges for a spruce in this district (evidence: train/, all three files).
 # Real values after the unit fixes: diameter 12.4-79.7 cm, height 12.5-51.8 m.
-# Bad values: diameters 124-6630 (mm), heights 179-373 (dm), heights 1.7-4.0 m, diameters 1.6-3.8 cm.
+# Bad values: diameters 124-784 (mm), heights 179-373 (dm), heights 1.7-4.0 m, diameters 1.6-3.8 cm.
 MIN_PLAUSIBLE_DIAMETER_CM = 5.0
 MAX_PLAUSIBLE_DIAMETER_CM = 100.0
 MIN_PLAUSIBLE_HEIGHT_M = 5.0
@@ -49,39 +49,35 @@ def clean_measurements(df: pd.DataFrame) -> pd.DataFrame:
     """Repair diameter_cm and height_m. Missing values are NOT estimated here.
 
     Rules, in this order:
-    1. A crew whose median diameter is above MAX_PLAUSIBLE_DIAMETER_CM measured in mm:
-       divide all its diameters by 10. (In train/ this is crew B in all three files.)
-    2. A single diameter above MAX_PLAUSIBLE_DIAMETER_CM is also in mm: divide by 10.
-       Evidence: 1 row in inspected, 9 in district (crews A, C, D); after /10 their
+    1. A diameter above MAX_PLAUSIBLE_DIAMETER_CM is in mm: divide by 10.
+       Evidence: all crew B diameters in all three files (136 / 141 / 924 rows, 124-784),
+       plus single rows of other crews (1 in inspected, 9 in district); after /10 their
        height/diameter ratio lies inside the range of the felled trees (0.6-1.3).
-    3. A height above MAX_PLAUSIBLE_HEIGHT_M is in decimetres: divide by 10.
+       No crew-level rule (removed 2026-12-03): the thinnest real tree is 12.4 cm, so a
+       diameter in mm is always > 100 and this row rule catches all of crew B; a crew rule
+       would also divide a row of that crew that is already in cm (10x too small).
+    2. A height above MAX_PLAUSIBLE_HEIGHT_M is in decimetres: divide by 10.
        Evidence: 1 row in inspected, 10 in district; after /10 the ratio fits again.
-    4. Height 0 is a placeholder for "not measured": NaN.
-    5. Values still outside [MIN, MAX] are impossible: NaN (estimated later).
+    3. Height 0 is a placeholder for "not measured": NaN.
+    4. Values still outside [MIN, MAX] are impossible: NaN (estimated later).
        This covers diameters below 5 cm and heights below 5 m.
     """
     out = df.copy()
     out["diameter_cm"] = pd.to_numeric(out["diameter_cm"], errors="coerce")
     out["height_m"] = pd.to_numeric(out["height_m"], errors="coerce")
 
-    # Rule 1: whole crew in mm. Decided by the crew's median, not by its name,
-    # so the rule also works if another crew uses mm in a new file.
-    crew_median = out.groupby("crew")["diameter_cm"].transform("median")
-    crew_in_mm = crew_median > MAX_PLAUSIBLE_DIAMETER_CM
-    out.loc[crew_in_mm, "diameter_cm"] = out.loc[crew_in_mm, "diameter_cm"] / 10
-
-    # Rule 2: single diameters in mm.
+    # Rule 1: diameters in mm (all of crew B in train/, and single rows of other crews).
     too_big_d = out["diameter_cm"] > MAX_PLAUSIBLE_DIAMETER_CM
     out.loc[too_big_d, "diameter_cm"] = out.loc[too_big_d, "diameter_cm"] / 10
 
-    # Rule 3: single heights in dm.
+    # Rule 2: single heights in dm.
     too_big_h = out["height_m"] > MAX_PLAUSIBLE_HEIGHT_M
     out.loc[too_big_h, "height_m"] = out.loc[too_big_h, "height_m"] / 10
 
-    # Rule 4: height 0 is a placeholder.
+    # Rule 3: height 0 is a placeholder.
     out.loc[out["height_m"] == 0, "height_m"] = np.nan
 
-    # Rule 5: whatever is still implausible becomes missing.
+    # Rule 4: whatever is still implausible becomes missing.
     bad_d = ~out["diameter_cm"].between(MIN_PLAUSIBLE_DIAMETER_CM, MAX_PLAUSIBLE_DIAMETER_CM)
     bad_h = ~out["height_m"].between(MIN_PLAUSIBLE_HEIGHT_M, MAX_PLAUSIBLE_HEIGHT_M)
     out.loc[bad_d, "diameter_cm"] = np.nan
@@ -93,8 +89,8 @@ def clean_measurements(df: pd.DataFrame) -> pd.DataFrame:
 def clean_categories(df: pd.DataFrame) -> pd.DataFrame:
     """Normalise crew and survey_batch so the same category is always written the same way.
 
-    train/ has only A-D and 1-4 (no problem found), but clean_measurements() groups by
-    crew, so "b" or "B " in a new file must not form a separate crew.
+    train/ has only A-D and 1-4 (no problem found). Kept so that the crew column of new
+    files is consistent (it was needed by the crew-level mm rule, removed 2026-12-03).
     - crew: strip spaces, upper case.
     - survey_batch: numeric; a value that is not a number becomes NaN (not used by any model).
     """

@@ -8,9 +8,10 @@ Review notes for Caspar (what was wrong in the notebook version, and the fix):
 1. The functions only existed in the notebook; this file still raised
    NotImplementedError, so predict.py could not use them. -> now here.
 2. Crew B diameters are in mm in this file too (all 141 crew B rows > 100 "cm",
-   crew median 333). Not detected in C7. -> clean_shared(), rule 1.
+   crew median 333). Not detected in C7. -> clean_shared(), rule 1 (diameter > 100 -> /10).
 3. Missed impossible values: 1 diameter in mm in crew C (589), 1 height in dm (273 m),
-   1 diameter of 2.8 cm. -> clean_shared(), rules 2, 3, 5.
+   1 diameter of 2.8 cm. -> clean_shared(), rules 1, 2, 4.
+   (Rule numbers as of 2026-12-03: the crew-level rule was removed, see CLAUDE.md log.)
 4. height_m was filled with interpolate(method="linear"): that copies the heights
    of the rows above and below in the file, so the result depends on the row order
    and not on the tree. -> estimate_size.estimate_size() (log-log model from diameter).

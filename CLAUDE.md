@@ -117,7 +117,7 @@ Owner = who does the work. Both review the other's steps (step J1).
 
 **Aristides — shared columns (reviewed with Caspar's files in J1)**
 - [x] **S2** Write `clean_shared()` in `code/src/bark/clean_shared.py`: normalise `aspect`, `crew`, `survey_batch`, and any shared-column placeholders found in A6 and C7. Owned by Aristides, reviewed by Caspar.
-  → **Done:** `clean_shared.py`: `clean_categories()` (crew/batch spelling), `clean_aspect()` (`ASPECT_MAP` → N/E/S/W), `clean_measurements()` (rule 1: crew with median diameter > 100 → ÷ 10; rule 2: single diameter > 100 → ÷ 10; rule 3: height > 60 → ÷ 10; rule 4: height 0 → NaN; rule 5: outside [5, 100] cm / [5, 60] m → NaN). Same rules for all three files, idempotent. Why: log 2026-11-24 "Measurement rules moved into clean_shared()", 2026-11-30 "crew and survey_batch normalised…".
+  → **Done:** `clean_shared.py`: `clean_categories()` (crew/batch spelling), `clean_aspect()` (`ASPECT_MAP` → N/E/S/W), `clean_measurements()` (rule 1: diameter > 100 → ÷ 10, catches all of crew B and single mm rows; rule 2: height > 60 → ÷ 10; rule 3: height 0 → NaN; rule 4: outside [5, 100] cm / [5, 60] m → NaN; the crew-median rule was removed 2026-12-03). Same rules for all three files, idempotent. Why: log 2026-11-24 "Measurement rules moved into clean_shared()", 2026-11-30 "crew and survey_batch normalised…".
 
 **Caspar — `inspected_trees.csv` and `district_trees.csv`**
 - [x] **C1** Row counts; count infested vs healthy in `inspected_trees.csv` (this gives the **sample share**).
@@ -771,6 +771,20 @@ reversed, add a new entry that references the old one):
 - **What:** `report/internal/section_6_bayes_draft.md` (Task 4) and `section_7_decision_draft.md` (Task 5, A21). Each ends with a discussion draft marked for its owner to rewrite (Caspar: section 6; Aristides: section 7). New argument in section 7: with district_share × 2 the 181 trees left out by K still have a positive net saving, so the office should look for more felling capacity in that case; in the base case the checks matter more than capacity (K not binding).
 - **Why:** Report deliverables of Tasks 4 and 5.
 - **Affects:** `report/internal/`, `report/README.md`, steps A21, C19
+
+### 2026-12-03 · Technical review before the J5 walk-through (no test/ opened)
+- **Who:** Claude with Aristides
+- **Status:** DECIDED (facts; nothing changed in the code)
+- **What:** (1) `fit_models.py` refit from scratch: biomass and V identical; p_model / p_prior / p differ by at most 1.4e-15 (floating-point noise, the committed infestation model was fitted on Caspar's machine); `fell` and the check list identical. Two refits on the same machine are byte-identical. Committed models kept. (2) `predict.py` on a copy of the `train/` district with injected problems (unknown aspect "nord", diameter and height both missing, bore_dust " FOUND ", crew " b", height 0, diameter 412 mm, missing altitude): runs, 3,667 rows, no empty cell; each value repaired or estimated. (3) Known weakness found: the crew-median rule divides **every** diameter of a crew in mm by 10, so a single row already in cm inside such a crew would become 10× too small (57.4 → 5.74 cm in the test). `train/` has no such row (crew B is all > 100), so per the handout no rule is added; listed for report section 9 and the J5 review. Unknown aspect spellings fall back to the train mode (S), not to the meaning of the word.
+- **Why:** Check reproducibility and robustness before the pipeline is frozen.
+- **Affects:** report section 9 (limitations), step J5
+
+### 2026-12-03 · Crew-level mm rule removed; one row rule for diameters in mm
+- **Who:** Aristides (decision), code by Claude
+- **Status:** DECIDED (REVERSES the crew-median part of "Measurement rules moved into clean_shared()", 2026-11-24; the weakness was found in "Technical review before the J5 walk-through", 2026-12-03)
+- **What:** `clean_measurements()` no longer divides a whole crew by 10 when its median diameter is above 100. Only the row rule stays: any diameter above 100 cm → ÷ 10. Rules renumbered 1–4 (diameter mm, height dm, height 0, implausible → NaN). Checked: cleaned felled, inspected and district `train/` data are identical (`assert_frame_equal`), `predict.py` output is byte-identical, so the saved models are unchanged (same inputs). The injected test case (a cm row inside a mm crew, 57.4 cm) now stays 57.4 instead of 5.74.
+- **Why:** The thinnest real tree in `train/` is 12.4 cm, so a diameter in mm is always > 100 and the row rule already catches every crew B value (124–784). The crew rule added nothing on `train/` and only a risk on new data (a row already in cm inside a mm crew would become 10× too small). Simpler to explain in the oral. Remaining unhandled case: a tree under 10 cm measured in mm (never seen; would stay as e.g. 95 cm).
+- **Affects:** `code/src/bark/clean_shared.py`, review notes in `clean_inspected.py` and `clean_district.py`, `report/internal/felled_sections_2_3_draft.md` (problem 1), `report/internal/inspected_district_sections_2_3_draft.md` (table row 1), CLAUDE.md S2 note
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
