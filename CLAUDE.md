@@ -117,7 +117,7 @@ Owner = who does the work. Both review the other's steps (step J1).
 
 **Aristides — shared columns (reviewed with Caspar's files in J1)**
 - [x] **S2** Write `clean_shared()` in `code/src/bark/clean_shared.py`: normalise `aspect`, `crew`, `survey_batch`, and any shared-column placeholders found in A6 and C7. Owned by Aristides, reviewed by Caspar.
-  → **Done:** `clean_shared.py`: `clean_categories()` (crew/batch spelling), `clean_aspect()` (`ASPECT_MAP` → N/E/S/W), `clean_measurements()` (rule 1: crew with median diameter > 100 → ÷ 10; rule 2: single diameter > 100 → ÷ 10; rule 3: height > 60 → ÷ 10; rule 4: height 0 → NaN; rule 5: outside [5, 100] cm / [5, 60] m → NaN). Same rules for all three files, idempotent. Why: log 2026-11-24 "Measurement rules moved into clean_shared()", 2026-11-30 "crew and survey_batch normalised…".
+  → **Done:** `clean_shared.py`: `clean_categories()` (crew/batch spelling), `clean_aspect()` (`ASPECT_MAP` → N/E/S/W), `clean_measurements()` (rule 1: diameter > 100 → ÷ 10, catches all of crew B and single mm rows; rule 2: height > 60 → ÷ 10; rule 3: height 0 → NaN; rule 4: outside [5, 100] cm / [5, 60] m → NaN; the crew-median rule was removed 2026-12-03). Same rules for all three files, idempotent. Why: log 2026-11-24 "Measurement rules moved into clean_shared()", 2026-11-30 "crew and survey_batch normalised…".
 
 **Caspar — `inspected_trees.csv` and `district_trees.csv`**
 - [x] **C1** Row counts; count infested vs healthy in `inspected_trees.csv` (this gives the **sample share**).
@@ -216,20 +216,40 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 - [ ] **C16** Report section 5 + 2–3 sentence discussion. Draft (without discussion): `report/internal/section_5_infestation_draft.md` (2026-12-01). Open: Caspar's discussion after the walk-through.
 
 **Caspar — Task 4, Bayes correction** (module `bark/bayes.py`)
-- [ ] **C17** `compute_p_prior()` (Step 1). Answer the handout question: what happens at `p_model` = 0 or 1, and can our model output that?
-- [ ] **C18** `compute_p()` (Step 2) with sensitivity and specificity from `facts.yaml`; trees without a check keep `p_prior`.
+- [x] **C17** `compute_p_prior()` (Step 1). Answer the handout question: what happens at `p_model` = 0 or 1, and can our model output that?
+  → **Done:** `bark/bayes.py` (written by Claude with Aristides, Caspar reviews). Handout example 0.60 → 0.20 reproduced. On `train/` district: p_model mean 0.328 → p_prior mean 0.0835 (district share 0.085, so the correction is consistent). p_model 0/1 → p_prior and p stay 0/1 whatever the evidence; logistic output is never 0/1 (0.013–0.947). Why: log 2026-12-02 "Task 4 (C17–C18)…".
+- [x] **C18** `compute_p()` (Step 2) with sensitivity and specificity from `facts.yaml`; trees without a check keep `p_prior`.
+  → **Done:** `compute_p()` + `bayes_dust()` (one result type, reused for the C19 tree diagram). 58 "found": mean 0.135 → 0.392; 271 "not found": 0.085 → 0.036; 3338 unchecked keep p_prior. Unknown labels raise.
 - [ ] **C19** Tree diagram with numbers for one tree of the check list (needs A19); discussion whether bore dust depends only on infestation (weather, crew, old bark). Report section 6 + discussion.
+  → **Diagram done** (Claude with Aristides): `figures/bayes_tree_diagram.png`, notebook 05. Tree T429946 (first of the check list, the most valuable district tree, V CHF 1,146): p = p_prior 0.115, break-even 0.113 (felled now, just above). Joint: 0.0771 / 0.0380 / 0.1062 / 0.7787; Pr(found) 0.183; Pr(inf | found) 0.421 → fell; Pr(inf | no dust) 0.047 → leave. Report section 6 drafted: `report/internal/section_6_bayes_draft.md` (steps 1–2, 0/1 question, tables, tree diagram, bore-dust assumption: weather, crew, bark/age, timing). Open: Caspar's discussion (draft in the file).
 
 **Aristides — Task 5, decisions and field checks** (notebook `05_decision_aristides.ipynb`, module `bark/decide.py`)
-- [ ] **A16** Felling rule p × (L × V + S) > F, at most K trees (if more qualify: keep the K with the largest expected net saving — to confirm). Number felled; expected net saving.
-- [ ] **A17** Expected-loss table (4 boxes, as in the handout example).
-- [ ] **A18** What-if: `district_share` × 2 and F × 1.5, without refitting Tasks 2–3; compare count, trees joining/leaving, net saving.
-- [ ] **A19** Value of a bore-dust check per unchecked tree; top M to `check_list.csv`; explain the ranking.
-- [ ] **A20** One map: felled trees and trees to check.
-- [ ] **A21** Report section 7 + 2–3 sentence discussion.
+- [x] **A16** Felling rule p × (L × V + S) > F, at most K trees (if more qualify: keep the K with the largest expected net saving — handout line 135, decided 2026-12-02). Number felled; expected net saving.
+  → **Done:** `decide_fell()`, `decision_summary()` in `bark/decide.py` (Claude with Aristides). `train/` district: **219 felled** (all that qualify; K = 335 not binding). (a) Expected net saving **CHF 13,194**; (b) expected loss of the plan **CHF 75,508**; without felling CHF 88,702. Felled trees: p 0.115–0.835, median V 306 (district 85); 6 felled despite "no dust" (valuable trees). Notebook 05 still to write. Why: log 2026-12-02 "Task 5 (A16–A17)…", "Felling rule when more than K trees qualify".
+- [x] **A17** Expected-loss table (4 boxes, as in the handout example).
+  → **Done:** `expected_loss_table()` in `bark/decide.py`. `train/` district, 3,667 trees, F = CHF 85, 219 felled:
+
+    | Box | Expected trees | % of trees | Expected loss (CHF) | % of loss |
+    |---|---|---|---|---|
+    | Fell, infested | 87.1 | 2.4 | 7,403 | 9.8 |
+    | Fell, healthy | 131.9 | 3.6 | 11,212 | 14.8 |
+    | Leave, infested | 220.7 | 6.0 | 56,893 | 75.3 |
+    | Leave, healthy | 3,227.3 | 88.0 | 0 | 0 |
+    | **Total** | **3,667** | **100** | **75,508** | **100** |
+
+  Most loss is in "Leave, infested": ~221 infested trees expected among > 3,400 low-p trees, each below its break-even probability (best standing tree: saving −0.20 CHF), so felling any of them costs more than it saves on average; K is not the reason. More healthy than infested trees are felled because S = 190 makes a standing infested tree much more expensive than a felling (F = 85).
+- [x] **A18** What-if: `district_share` × 2 and F × 1.5, without refitting Tasks 2–3; compare count, trees joining/leaving, net saving.
+  → **Done:** `compare_lists()` in `bark/decide.py` (table in notebook 05 still to write). Share × 2: 516 qualify, **K binds**, 335 felled (+116 / −0), net saving 32,423, plan loss 123,091. F × 1.5: 107 felled (+0 / −112), net saving 6,654, plan loss 82,048. Why: log 2026-12-02 "Task 5 (A18–A19)…".
+- [x] **A19** Value of a bore-dust check per unchecked tree; top M to `check_list.csv`; explain the ranking.
+  → **Done:** `check_values()`, `check_list()` in `bark/decide.py`. 1,465 of 3,338 unchecked trees have value > 0; top 60: CHF 40.9 → 29.2 (sum 1,925). Ranking: p close to the break-even probability (median gap 0.012, so a result flips the decision) and high V (median 285, more at stake). 30 of the 60 are in the felling list.
+- [x] **A20** One map: felled trees and trees to check.
+  → **Done:** `figures/decision_map.png` (notebook `05_decision_aristides.ipynb`, which also has every A16–A19 table and the figures `decision_p_vs_V.png`, `decision_check_value.png`). Felled trees follow the infestation clusters of C4 (west–centre, north-east, south-east); the check list sits at the edges of these clusters.
+- [x] **A21** Report section 7 + 2–3 sentence discussion.
+  → **Done (draft):** `report/internal/section_7_decision_draft.md`: rule and break-even, felling list, expected-loss table, what-if table and reading, check value formula and ranking, 3 figures. Discussion drafted; Aristides rewrites it in his own words.
 
 **Joint (both)**
-- [ ] **J4** `predict.py` end to end (Aristides writes, Caspar reviews): read district file + facts, clean, estimate, biomass, `V`, `p_model`, `p_prior`, `p`, `fell`, check list; write both CSVs unrounded; no NaN; runs on `train/district_trees.csv`.
+- [x] **J4** `predict.py` end to end (Aristides writes, Caspar reviews): read district file + facts, clean, estimate, biomass, `V`, `p_model`, `p_prior`, `p`, `fell`, check list; write both CSVs unrounded; no NaN; runs on `train/district_trees.csv`.
+  → **Done:** `code/predict.py` (Claude with Aristides; Caspar reviews in J5). On `train/`: 3,667 rows, 219 fell, 60 checks; two runs (also from another folder) give byte-identical files; `p_prior`, `p`, `fell` and `V` recomputed from the CSV alone match exactly. Why: log 2026-12-02 "predict.py: never drop rows…".
 - [ ] **J5** Cross-review of Tasks 2–5 (each reads the other's notebook and module, asks questions).
 - [ ] **J6** Only after the pipeline is final: run on `test/`, write report section 8 (`test/` vs `train/`).
 - [ ] **J7** Report sections 1 (recommendation), 9 (limitations), 10 (AI use); final 8-page PDF.
@@ -257,7 +277,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 
 ## 7. Open decisions (to settle as a team)
 
-- Which tool writes the 8-page report (LaTeX, Typst or Word). Default: LaTeX in `report/submission/`. (`report/internal/` stays Markdown.)
+- ~~Which tool writes the 8-page report~~ → LaTeX, decided 2026-12-02 (see log).
 - Exact placeholder values and encodings. These are decided by the Task 1 EDA, not in advance.
 - Whether `felling_list.csv` and `check_list.csv` are committed (default: git-ignored; they are regenerated by `predict.py`).
 - Whether the branch workflow in section 6 is accepted by both members.
@@ -685,6 +705,93 @@ reversed, add a new entry that references the old one):
 - **What:** Running `fit_models.py` rewrites all four model files. The three existing ones (felled, size, biomass) give identical coefficients and predictions to the committed files, but different bytes, so they were restored from git and only `infestation_model.joblib` is committed.
 - **Why:** Keep the commit limited to Task 3; no change in content.
 - **Affects:** `code/models/`
+
+### 2026-12-02 · Pipeline finished first, walk-through together afterwards
+- **Who:** Aristides and Caspar (agreed between them); code written by Claude with Aristides
+- **Status:** DECIDED
+- **What:** To gain time for the oral, Claude writes the remaining code (C17–C18, A16–A21, J4) and report drafts with Aristides, who makes the decisions; Aristides and Caspar then go through the whole pipeline together. Caspar's personal discussions (C16, C19 discussion, J3) are left as drafts marked "Caspar: rewrite in your own words". Before `test/` is run (J6) the pipeline is declared frozen in this log; any change after that is logged as a bug fix, not tuning.
+- **Why:** Deadline 2026-12-16; the team prefers a finished pipeline early and a joint walk-through, so both can explain every task in the oral. Recorded honestly for report section 10 (AI use).
+- **Affects:** steps C17–C19, A16–A21, J4–J7; report section 10
+
+### 2026-12-02 · Report tool: LaTeX
+- **Who:** Aristides
+- **Status:** DECIDED (closes the open decision in section 7)
+- **What:** The submitted 8-page report is written in LaTeX in `report/submission/`. `report/internal/` stays Markdown.
+- **Why:** Many formulas (Bayes, felling rule, expected loss); LaTeX handles them best.
+- **Affects:** `report/submission/`, section 7, step J7
+
+### 2026-12-02 · Felling rule when more than K trees qualify
+- **Who:** Aristides (with Claude)
+- **Status:** DECIDED (settles the "to confirm" in A16)
+- **What:** If more than K trees satisfy p·(L·V + S) > F, fell the K with the largest expected net saving p·(L·V + S) − F. If fewer qualify, fell only those (no filling up to K).
+- **Why:** Stated in the handout ("The felling rule", line 135). A tree with negative net saving loses money on average.
+- **Affects:** `bark/decide.py`, step A16
+
+### 2026-12-02 · Task 4 (C17–C18): Bayes correction in bark/bayes.py
+- **Who:** Claude with Aristides (Caspar's step, by the agreement above); Caspar reviews
+- **Status:** DECIDED
+- **What:** `compute_p_prior(p_model, sample_share, district_share)` implements handout steps a–c; `compute_p(p_prior, bore_dust, sensitivity, specificity)` updates with the bore-dust likelihoods, NaN = not checked keeps p_prior; `bayes_dust()` does one result type and is reused for the C19 tree diagram. Inputs outside [0, 1] and unknown bore-dust labels raise an error. Results on `train/` district: p_model mean 0.328 → p_prior mean 0.0835 (≈ district share 0.085, a consistency check of the Task 3 calibration); found (58): 0.135 → 0.392; not found (271): 0.085 → 0.036. At p_prior = 0.085, dust found → 0.34, no dust → 0.034.
+- **Why:** Handout Task 4. No clipping of p_model: the logistic model cannot output exactly 0 or 1, so the 0/1 trap of the handout question does not occur; it is documented in the module docstring.
+- **Affects:** `code/src/bark/bayes.py`, steps C17, C18, C19
+
+### 2026-12-02 · Task 5 (A16–A17): felling rule and expected-loss table in bark/decide.py
+- **Who:** Claude with Aristides
+- **Status:** DECIDED
+- **What:** `decide_fell()` (rule p·(L·V+S) > F, at most K by largest net saving, stable sort for ties), `expected_loss_table()` (4 boxes + total, as in the handout), `decision_summary()`. Two totals reported: (a) net saving = Σ over felled of p·(L·V+S) − F; (b) expected loss of the plan = table total; (a) = loss without felling − (b). On `train/` district: 219 trees qualify and are felled (K = 335 not binding); net saving CHF 13,194; loss of the plan CHF 75,508; loss without felling CHF 88,702. "Leave, infested" holds 75.3 % of the loss (220.7 expected infested trees left standing, each below its break-even probability). Felled trees: p 0.115–0.835, median V 306 vs 85 for all trees; 32 have dust found, 6 no dust (valuable trees), 181 unchecked.
+- **Why:** Handout Task 5. (a) alone would make a worse district look like good news in the what-if (A18); (b) shows the remaining risk.
+- **Affects:** `code/src/bark/decide.py`, steps A16, A17, A18
+
+### 2026-12-02 · Task 5 (A18–A19): what-if and value of a bore-dust check
+- **Who:** Claude with Aristides
+- **Status:** DECIDED
+- **What:** `check_values()` (value = min(F, p·C) − [Pr(found)·min(F, p_found·C) + Pr(no)·min(F, p_no·C)], C = L·V + S, already-checked trees NaN, K ignored), `check_list()` (top M, stable sort), `compare_lists()` in `bark/decide.py`. Results on `train/` district (base: 219 felled, saving 13,194, plan loss 75,508):
+  - **district_share × 2:** 516 qualify, K = 335 binds (181 qualifying trees left, net saving ≤ CHF 25.4, cut-off 25.46); 116 join, 0 leave; net saving 32,423; plan loss 123,091; loss without felling 155,514.
+  - **F × 1.5:** 107 felled; 0 join, 112 leave; net saving 6,654; plan loss 82,048; loss without felling unchanged (88,702, F does not enter it).
+  - **Check list:** 1,465 of 3,338 unchecked trees have a value > 0; top M = 60 values CHF 40.9 → 29.2 (sum 1,925); all have p close to their break-even probability (median gap 0.012), median V 285; 30 of the 60 are felled in the current list.
+- **Why:** Handout Task 5. A check is only worth something if one of its results flips the decision, which happens near the break-even probability and more for valuable trees (larger stake).
+- **Affects:** `code/src/bark/decide.py`, steps A18, A19, C19 (tree diagram uses the first tree of the check list)
+
+### 2026-12-02 · predict.py: never drop rows, stop on missing values
+- **Who:** Aristides (decision), code by Claude
+- **Status:** DECIDED
+- **What:** `predict.py` (J4) keeps every input row, also duplicated `tree_id`s (only a warning). If any cell of `felling_list.csv` is still empty, or the row count differs from the input, it stops with an error instead of writing the file. Output goes to the `code/` folder (next to the script), whatever the working directory. Floats written with pandas' default full precision.
+- **Why:** The office needs one row per district tree; the cleaning already fills every value with a best estimate (Task 1), so an empty cell means a new kind of problem, and a clear error is better than a list filled with wrong values.
+- **Affects:** `code/predict.py`, step J4
+
+### 2026-12-02 · Notebook 05 and figures for Tasks 4–5
+- **Who:** Claude with Aristides
+- **Status:** DECIDED
+- **What:** `code/notebooks/05_decision_aristides.ipynb` (built and executed from the command line) runs `predict.run()` on the `train/` district, so its numbers are exactly those of `predict.py`; it holds A16–A19 tables, A20 map and the C19 tree diagram. Figures: `decision_p_vs_V.png` (trees in the (V, p) plane with the break-even curve), `decision_check_value.png` (check value against p − break-even, coloured by V), `decision_map.png`, `bayes_tree_diagram.png`. C19 tree: first tree of the check list (T429946).
+- **Why:** Report sections 6 and 7 need these tables and figures; the handout asks for the tree diagram of a check-list tree and one map.
+- **Affects:** `code/notebooks/`, `code/figures/`, steps A16–A20, C19
+
+### 2026-12-02 · Report sections 6 and 7 drafted
+- **Who:** Claude with Aristides
+- **Status:** DECIDED
+- **What:** `report/internal/section_6_bayes_draft.md` (Task 4) and `section_7_decision_draft.md` (Task 5, A21). Each ends with a discussion draft marked for its owner to rewrite (Caspar: section 6; Aristides: section 7). New argument in section 7: with district_share × 2 the 181 trees left out by K still have a positive net saving, so the office should look for more felling capacity in that case; in the base case the checks matter more than capacity (K not binding).
+- **Why:** Report deliverables of Tasks 4 and 5.
+- **Affects:** `report/internal/`, `report/README.md`, steps A21, C19
+
+### 2026-12-03 · Technical review before the J5 walk-through (no test/ opened)
+- **Who:** Claude with Aristides
+- **Status:** DECIDED (facts; nothing changed in the code)
+- **What:** (1) `fit_models.py` refit from scratch: biomass and V identical; p_model / p_prior / p differ by at most 1.4e-15 (floating-point noise, the committed infestation model was fitted on Caspar's machine); `fell` and the check list identical. Two refits on the same machine are byte-identical. Committed models kept. (2) `predict.py` on a copy of the `train/` district with injected problems (unknown aspect "nord", diameter and height both missing, bore_dust " FOUND ", crew " b", height 0, diameter 412 mm, missing altitude): runs, 3,667 rows, no empty cell; each value repaired or estimated. (3) Known weakness found: the crew-median rule divides **every** diameter of a crew in mm by 10, so a single row already in cm inside such a crew would become 10× too small (57.4 → 5.74 cm in the test). `train/` has no such row (crew B is all > 100), so per the handout no rule is added; listed for report section 9 and the J5 review. Unknown aspect spellings fall back to the train mode (S), not to the meaning of the word.
+- **Why:** Check reproducibility and robustness before the pipeline is frozen.
+- **Affects:** report section 9 (limitations), step J5
+
+### 2026-12-03 · Crew-level mm rule removed; one row rule for diameters in mm
+- **Who:** Aristides (decision), code by Claude
+- **Status:** DECIDED (REVERSES the crew-median part of "Measurement rules moved into clean_shared()", 2026-11-24; the weakness was found in "Technical review before the J5 walk-through", 2026-12-03)
+- **What:** `clean_measurements()` no longer divides a whole crew by 10 when its median diameter is above 100. Only the row rule stays: any diameter above 100 cm → ÷ 10. Rules renumbered 1–4 (diameter mm, height dm, height 0, implausible → NaN). Checked: cleaned felled, inspected and district `train/` data are identical (`assert_frame_equal`), `predict.py` output is byte-identical, so the saved models are unchanged (same inputs). The injected test case (a cm row inside a mm crew, 57.4 cm) now stays 57.4 instead of 5.74.
+- **Why:** The thinnest real tree in `train/` is 12.4 cm, so a diameter in mm is always > 100 and the row rule already catches every crew B value (124–784). The crew rule added nothing on `train/` and only a risk on new data (a row already in cm inside a mm crew would become 10× too small). Simpler to explain in the oral. Remaining unhandled case: a tree under 10 cm measured in mm (never seen; would stay as e.g. 95 cm).
+- **Affects:** `code/src/bark/clean_shared.py`, review notes in `clean_inspected.py` and `clean_district.py`, `report/internal/felled_sections_2_3_draft.md` (problem 1), `report/internal/inspected_district_sections_2_3_draft.md` (table row 1), CLAUDE.md S2 note
+
+### 2026-12-03 · PR #8 merged without Caspar's review
+- **Who:** Aristides
+- **Status:** DECIDED
+- **What:** PR #8 (Tasks 4–5, `predict.py`, notebook 05, report sections 6–7 drafts, crew-rule removal) is merged into `main` by Aristides without waiting for Caspar's review. Caspar reviews the merged code in the J5 walk-through and can reopen anything; the pipeline is NOT frozen yet and `test/` is still closed.
+- **Why:** Same reason as PR #3 (2026-11-24): keep `main` up to date so Caspar starts from the finished pipeline. Deviation from section 6 (review before merge), recorded here.
+- **Affects:** section 6, steps J5, J6
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
