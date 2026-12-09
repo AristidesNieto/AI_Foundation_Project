@@ -20,4 +20,6 @@ Step-by-step descriptions (what was done in A7, C8, …) are not here: they are 
 | 5 Infestation probability | `section_5_infestation_draft.md` | Caspar | draft (discussion open) |
 | 6 Correcting the probabilities | `section_6_bayes_draft.md` | Caspar (written by Claude with Aristides) | draft (Caspar's discussion open) |
 | 7 Decision and field checks | `section_7_decision_draft.md` | Aristides | draft (Aristides' discussion to rewrite) |
-| 1, 8, 9, 10 | — | both | to do (J6, J7) |
+| 9 Limitations | `section_9_limitations_draft.md` | both | draft (point 8 after J6) |
+| 10 AI use | `section_10_ai_use_draft.md` | both | draft (Caspar adds his tools; final paragraph to rewrite) |
+| 1, 8 | — | both | to do (J6, J7) |
