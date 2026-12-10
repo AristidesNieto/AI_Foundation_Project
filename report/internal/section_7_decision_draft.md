@@ -103,7 +103,9 @@ decision after the check, weighted by the two results. K is ignored. The value i
 (more information cannot make the decision worse on average) and is positive only if one result
 would change the decision.
 
-- 1,465 of the 3,338 unchecked trees have a value > 0.
+- 1,005 of the 3,338 unchecked trees have a value > 0. (Earlier drafts said 1,465: that count included 460 trees
+  whose computed value is floating-point noise of about 1e-15 CHF, that is, exactly 0 in theory. The count
+  uses value > 1e-9; any threshold between 1e-12 and 1e-6 gives 1,005.)
 - The 60 trees on the check list have values from CHF 40.9 to CHF 29.2 (total CHF 1,925).
 - **Ranking:** a check is worth most where p is close to the break-even probability (median gap of
   the 60 trees: 0.012), so that either result flips the decision, and where V is large (median

@@ -1,0 +1,33 @@
+% Source: report/internal/section_9_limitations_draft.md.
+\section{Limitations}
+\label{sec:limits}
+
+\begin{enumerate}
+  \item \textbf{The value of the largest trees is extrapolated.} 422 district trees are thicker than the 47.7\,cm
+  of the thickest measured felled tree and hold 38.7\,\% of the total $V$. The power law is physically
+  plausible ($\propto d^2h$), but no data confirm it there, and \code{test/} cannot either (thickest measured
+  felled tree 47.0\,cm). These trees dominate both lists (median $V$: felled CHF 306, check list CHF 285,
+  district CHF 85), so an error in $V$ moves their break-even probability and their decision.
+  \item \textbf{Fixed bore-dust likelihoods.} One sensitivity and one specificity for every tree, although
+  weather, crew, bark and the age of the attack may change them (Section~\ref{sec:bayes}); no tree has both a
+  bore-dust result and a label, so we cannot check this.
+  \item \textbf{$p_\text{model}$ rests on 600 inspected trees.} Its top bin is 0.07 too low; because the rule uses
+  the values of $p$, not only their order, a calibration error shifts the list directly. A district tree far
+  from all inspected trees gets a weak neighbour signal.
+  \item \textbf{Random selection within each group} is assumed by step~1 of Section~\ref{sec:bayes}. If the
+  forester preferred, say, trees near roads, $p_\text{prior}$ is biased. The match of mean $p_\text{prior}$
+  (0.0835) with the district share (0.085) supports the assumption but does not prove it.
+  \item \textbf{Estimated inputs and cleaning gaps.} Estimated sizes and site values carry more error than their
+  unrounded numbers suggest. Heights under 5\,m and diameters under 5\,cm are probably decimal errors
+  ($\times 10$ fits the other size in all 13 \code{train/} cases), but we estimate them; a simulation with a
+  $\times 10$ rule changed no felling decision and kept the same 60 checks, so we kept the simpler rule. There is
+  no rule for problems \code{train/} does not show (e.g.\ a placeholder 999 would become 99.9\,cm).
+  \item \textbf{One cost per box, trees decided independently.} $L$, $S$ and $F$ are the same for every tree, yet
+  the damage to neighbours depends on how many spruces stand nearby, and felling one infested tree lowers its
+  neighbours' risk.
+\end{enumerate}
+
+\textbf{What we would check next:} weigh a few felled spruces thicker than 48\,cm; confirm the state of trees with
+a bore-dust result (e.g.\ at felling) to estimate sensitivity and specificity by crew and tree size; inspect more
+trees far from the current ones; ask how the inspected trees were chosen; let $S$ grow with the number of spruces
+nearby.

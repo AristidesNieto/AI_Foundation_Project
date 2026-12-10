@@ -1,0 +1,97 @@
+% Budget: ~1.5 pages. Source: section_7_decision_draft.md.
+\section{Decision and field checks}
+\label{sec:decision}
+
+With the facts of the office (price CHF 0.20/kg, $L = 0.49$, $S$ = CHF 190, $F$ = CHF 85, $K = 335$, $M = 60$),
+leaving a tree standing has the expected loss $p\,(LV + S)$, felling it costs $F$. We fell a tree if
+\[
+  p\,(LV + S) > F \iff p > \frac{F}{LV + S} \quad \text{(break-even probability)},
+\]
+and its expected net saving is $p\,(LV+S) - F$. If more than $K$ trees qualify, the $K$ with the largest net
+saving are felled; if fewer qualify, only those, since a negative net saving loses money on average. Since
+$S$ is large against $LV$ for most trees (median $V$ = CHF 85), the break-even probability is mostly set by
+the damage to neighbours: about 0.44 for the cheapest tree, 0.37 for a median tree and 0.11 for the most
+valuable one. The same $p$ can mean ``fell'' for a valuable tree and ``leave'' for a cheap one
+(Figure~\ref{fig:decision}, left).
+
+\textbf{Felling list.} \textbf{219 trees qualify and all are felled}; $K = 335$ does not bind. The expected net
+saving is \textbf{CHF 13,194}: the expected loss without any felling (CHF 88,702) minus the expected loss of our
+plan (\textbf{CHF 75,508}). The felled trees have $p$ from 0.115 to 0.835 and a median $V$ of CHF 306 (district: 85);
+6 of them had no dust but are so valuable that even the lowered $p$ stays above their break-even probability.
+
+\begin{table}[h]
+  \centering\small\zebra
+  \caption{Expected-loss table of the felling list (each tree counts as infested with weight $p$, as healthy with $1-p$).}
+  \label{tab:loss}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \tablehead \textbf{Box} & \textbf{Expected trees} & \textbf{\% of trees} & \textbf{Expected loss (CHF)} & \textbf{\% of loss} \\
+    \midrule
+    Fell, infested   & 87.1    & 2.4  & 7,403  & 9.8 \\
+    Fell, healthy    & 131.9   & 3.6  & 11,212 & 14.8 \\
+    Leave, infested  & 220.7   & 6.0  & \textbf{56,893} & \textbf{75.3} \\
+    Leave, healthy   & 3,227.3 & 88.0 & 0      & 0 \\
+    \textbf{Total}   & \textbf{3,667} & \textbf{100} & \textbf{75,508} & \textbf{100} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Three quarters of the loss come from infested trees left standing} (Table~\ref{tab:loss}). About 221
+infested trees are expected among the 3,448 trees left, but spread over many trees with a low $p$: every one of
+them is below its break-even probability (the best has a net saving of $-$CHF 0.20). Felling them would cost more
+than it saves, and $K$ is not the reason (116 fellings unused). The loss comes from not knowing \emph{which} trees
+are infested, which is what the checks address. More healthy (132) than infested (87) trees are felled, because
+$S$ = CHF 190 against $F$ = CHF 85 makes felling pay already at $p \approx 0.2$--0.4.
+
+\textbf{What-if} (Table~\ref{tab:whatif}; one number changed, $p_\text{model}$ and $V$ not refitted).
+\emph{District share $\times 2$}: every $p$ rises, 516 trees qualify and \textbf{$K$ binds}; 181 trees with a positive
+net saving (at most CHF 25.40) stay standing. The net saving rises 2.5-fold, but this is not good news: the loss of
+the plan rises by CHF 47,600. The district is worse off, and the office should look for more felling capacity.
+\emph{Felling cost $\times 1.5$}: every break-even probability rises by half, 112 trees leave the list and none join;
+the net saving halves. The loss without felling is unchanged, because $F$ does not enter it.
+
+\begin{table}[h]
+  \centering\small\zebra
+  \caption{What-if questions, all other facts unchanged (also $K$).}
+  \label{tab:whatif}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \tablehead & \textbf{Base} & \textbf{district share $\times 2$} & \textbf{$F \times 1.5$} \\
+    \midrule
+    Trees meeting the rule / felled        & 219 / 219 & 516 / \textbf{335} & 107 / 107 \\
+    Join / leave the list                  & --        & +116 / $-$0   & +0 / $-$112 \\
+    Expected net saving (CHF)              & 13,194    & 32,423        & 6,654 \\
+    Expected loss of the plan (CHF)        & 75,508    & 123,091       & 82,048 \\
+    Expected loss without felling (CHF)    & 88,702    & 155,514       & 88,702 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Field checks.} For each of the 3,338 unchecked trees, with $C = LV + S$ and $p_\text{found}$,
+$p_\text{no dust}$ from Section~\ref{sec:bayes}, the value of a check is the expected loss of the best decision now
+minus that of the best decision after the check:
+\[
+  \text{value} = \min(F,\,pC) - \big[\Pr(\text{found})\min(F,\,p_\text{found}C)
+  + \Pr(\text{no})\min(F,\,p_\text{no}C)\big],
+\]
+with $\Pr(\text{found}) = 0.67\,p + 0.12\,(1-p)$ and ``no'' = no dust. The value is never negative and is positive only if one result
+would change the decision; 1,005 trees have a positive value. The \textbf{60 trees of the check list} are worth
+CHF 40.9 down to 29.2 (CHF 1,925 in total). They combine \textbf{$p$ close to the break-even probability} (median gap
+0.012), so either result flips the decision, with a \textbf{high $V$} (median CHF 285), so more is at stake. 30 are on
+the felling list and 30 are not: they sit on both sides of the break-even line, at the edges of the infestation
+clusters (Figure~\ref{fig:decision}, right).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics{decision.pdf}
+  \caption{\code{train/} district ($n=3{,}667$). Left: every tree by timber value $V$ and probability $p$; red = fell,
+  black = break-even probability. Right: map of the trees to fell and the 60 trees to check next.}
+  \label{fig:decision}
+\end{figure}
+
+\paragraph{Discussion.} \todo{Aristides: check / rewrite in your own words.} The decision depends on $p$ and $V$
+together, not on a ranking: the same $p$ means ``fell'' for a valuable tree and ``leave'' for a cheap one, and the
+damage to neighbours $S$ sets most break-even probabilities. Most of the expected loss comes from infested trees we
+cannot identify, so in the base case the bore-dust checks at the break-even line are worth more than extra felling
+capacity. We are least sure about the large trees: their $V$ is extrapolated (Section~\ref{sec:timber}), and they
+dominate both lists.

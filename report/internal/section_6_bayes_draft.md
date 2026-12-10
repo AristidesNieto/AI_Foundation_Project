@@ -114,7 +114,7 @@ result and a known infestation label), so the values from `facts.yaml` are used 
 ## Discussion (Caspar: rewrite in your own words)
 
 *Draft:* Step 1 showed that a model trained on a selected sample cannot be used as it is: without
-the prior correction every district tree would look five times more risky. The match between the
+the prior correction every district tree would look about four times more risky (mean 0.328 instead of 0.0835). The match between the
 mean `p_prior` and the district share gave us confidence in the calibration of Task 3. We are least
 sure about the bore-dust likelihoods: they are treated as fixed for every tree, although weather,
 crew and bark likely change them, and our data cannot check this.

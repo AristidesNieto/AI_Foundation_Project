@@ -1,0 +1,66 @@
+% Budget: ~1 page. Source: section_5_infestation_draft.md.
+\section{Infestation probability}
+\label{sec:infestation}
+
+All 600 inspected trees have a known label. Every model is compared with the same stratified 5-fold CV
+(shuffled, fixed seed); each tree's probability comes from a model that did not see it. No class
+weights are used, because Task~4 needs calibrated probabilities. Baseline: every tree gets the sample
+share 0.425.
+
+\textbf{Logistic regression} on standardized diameter, height, altitude, spruce share, water deficit and
+aspect (one-hot, reference E). Odds ratios per SD: height 1.46, diameter 1.22, altitude 1.21; aspect
+N 0.35 and W 1.83 against E; spruce share and water deficit $\approx 1$. Bigger trees are riskier, but since
+diameter and height correlate at 0.93 only their joint effect can be read.
+
+\textbf{kNN on the coordinates} uses the clusters of Figure~\ref{fig:eda}. Small $k$ gives many $p = 0$ or 1
+and a very high log-loss (4.03 at $k = 3$); the lowest mean CV log-loss is at $k = 30$ (0.583).
+
+\textbf{Logistic + neighbour share.} We add the share of infested trees among a tree's $k$ nearest
+inspected trees as a feature. For inspected trees it is computed out of fold, so a tree is never its own
+neighbour; for district trees all 600 inspected trees are neighbours (stored with the model). The $k$ with the
+lowest log-loss of the whole model is $k = 15$. With this feature, W aspect and altitude lose their effect
+(odds ratios 1.06 and 1.05): they stood for \emph{where} the clusters are. North stays protective (0.46),
+and the neighbour share is the strongest feature (3.07 per SD).
+
+\begin{table}[h]
+  \centering\small\zebra
+  \caption{Stratified 5-fold CV on the 600 inspected trees. Log-loss: mean $\pm$ SD over folds;
+  precision and recall at threshold 0.5.}
+  \label{tab:infestation}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \tablehead \textbf{Model} & \textbf{Log-loss} & \textbf{AUC} & \textbf{Precision} & \textbf{Recall} \\
+    \midrule
+    Baseline (sample share)                 & 0.682 $\pm$ 0.000 & 0.500 & 0    & 0 \\
+    Logistic regression                     & 0.639 $\pm$ 0.027 & 0.666 & 0.57 & 0.45 \\
+    kNN, $k = 30$                           & 0.583 $\pm$ 0.028 & 0.763 & 0.63 & 0.73 \\
+    \textbf{Logistic + kNN share, $k = 15$} & \textbf{0.532 $\pm$ 0.034} & \textbf{0.801} & \textbf{0.71} & 0.68 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics{infestation.pdf}
+  \caption{Cross-validated probabilities of the inspected trees. Left: ROC curves. Right: calibration in five
+  bins (same colours); numbers = trees per bin of the chosen model (red).}
+  \label{fig:infestation}
+\end{figure}
+
+\textbf{Calibration} (Figure~\ref{fig:infestation}, right). All three models stay within 0.1 of the diagonal
+in every bin. The logistic regression alone is calibrated but puts almost all trees between 0.2 and 0.6, so it
+separates poorly; kNN is slightly too high between 0.2 and 0.6. The chosen model is within 0.03 in four bins
+and 0.07 too low in the top bin (54 trees). This bin mostly holds trees that are felled anyway (122 of the 131
+district trees with $p_\text{model} \ge 0.8$); the other 9 are cheap trees below their break-even probability,
+whose true $p$ is probably a little higher, so the felling list is, if anything, a few trees too short. No
+probability is adjusted.
+
+\textbf{Chosen: logistic regression + neighbour share ($k = 15$)}: lowest log-loss, highest AUC, calibrated.
+On the district trees $p_\text{model}$ lies between 0.013 and 0.947 (mean 0.33). These values hold for a
+sample with 42.5\,\% infested trees; Section~\ref{sec:bayes} corrects them to the district.
+
+\paragraph{Discussion.} \todo{Caspar: check / rewrite in your own words.} Where a tree stands says more than what
+it is: the share of infested neighbours was the strongest feature (3.07 per SD) and lowered the log-loss from 0.639
+to 0.532, while aspect W and altitude lost their effect once location was in the model. We are least sure about
+the neighbour feature for district trees far from all 600 inspected trees, and about the top bin, where the model
+is 0.07 too low.

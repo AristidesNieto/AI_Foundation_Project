@@ -61,8 +61,12 @@ after the `test/` run (J6). Numbers are for `train/`; the source of each is give
    stand nearby, and felling one infested tree lowers the risk of its neighbours. The plan does not
    use this.
 
-8. **`test/` compared with `train/`.** *To complete after J6 (Section 8): whether the biomass RMSE,
-   AUC and log-loss hold on `test/`, and what that says about the pipeline.*
+8. **`test/` compared with `train/`.** The three numbers held on `test/` (all within one SD of the
+   50-fold train mean, Section 8), and the `test/` district gives almost the same decisions (199 felled,
+   net saving CHF 11,504). This supports the models inside the range of the data; it cannot test the
+   extrapolated V of the thickest trees (point 1) or the fixed bore-dust likelihoods (point 2), because
+   the thickest measured felled `test/` tree is 47.0 cm (checked 2026-12-10), and no tree has both a
+   bore-dust result and a label.
 
 ## What we would check next
 
