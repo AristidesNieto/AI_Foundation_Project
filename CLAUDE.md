@@ -279,7 +279,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 - [x] **A18** What-if: `district_share` × 2 and F × 1.5, without refitting Tasks 2–3; compare count, trees joining/leaving, net saving.
   → **Done:** `compare_lists()` in `bark/decide.py` (table in notebook 05 still to write). Share × 2: 516 qualify, **K binds**, 335 felled (+116 / −0), net saving 32,423, plan loss 123,091. F × 1.5: 107 felled (+0 / −112), net saving 6,654, plan loss 82,048. Why: log 2026-12-02 "Task 5 (A18–A19)…".
 - [x] **A19** Value of a bore-dust check per unchecked tree; top M to `check_list.csv`; explain the ranking.
-  → **Done:** `check_values()`, `check_list()` in `bark/decide.py`. 1,465 of 3,338 unchecked trees have value > 0; top 60: CHF 40.9 → 29.2 (sum 1,925). Ranking: p close to the break-even probability (median gap 0.012, so a result flips the decision) and high V (median 285, more at stake). 30 of the 60 are in the felling list.
+  → **Done:** `check_values()`, `check_list()` in `bark/decide.py`. 1,005 of 3,338 unchecked trees have value > 0 (corrected from 1,465 on 2026-12-10, see log); top 60: CHF 40.9 → 29.2 (sum 1,925). Ranking: p close to the break-even probability (median gap 0.012, so a result flips the decision) and high V (median 285, more at stake). 30 of the 60 are in the felling list.
 - [x] **A20** One map: felled trees and trees to check.
   → **Done:** `figures/decision_map.png` (notebook `05_decision_aristides.ipynb`, which also has every A16–A19 table and the figures `decision_p_vs_V.png`, `decision_check_value.png`). Felled trees follow the infestation clusters of C4 (west–centre, north-east, south-east); the check list sits at the edges of these clusters.
 - [x] **A21** Report section 7 + 2–3 sentence discussion.
@@ -899,6 +899,20 @@ reversed, add a new entry that references the old one):
 - **What:** Reviewed `report/submission/` (LaTeX, `make_figures.py` draws the figures at print size with 10 pt text). Sections 2–7 checked against the code and the log: numbers correct. Fixes: (1) section 4 now says the 47.7 cm limit is for the 481 measured felled trees (the thickest felled tree, 47.9 cm, has no measured height; section 2 says both); (2) section 6 discussion: without step 1 trees look "about four times" more risky (mean 0.328 vs 0.0835), not "five times" (5 = 0.425/0.085 is the share ratio, a different number), also fixed in the internal draft; (3) section 5 claimed the too-low top calibration bin "only concerns trees felled anyway" — checked: of the 131 district trees with `p_model` ≥ 0.8, 122 are felled and 9 cheap ones are not (p 0.17–0.38, V CHF 35–129), so the list is, if anything, a few trees too short (answers the handout question "too long or too short?"); fixed in internal and submission; (4) figure 3 right panel: legend and "largest felled" label no longer overlap the dashed line or the data; (5) section 3 table points to the × 10 check. Added: section 1 (recommendation), section 8 (test/ table + explanation; new fact: the thickest measured felled `test/` tree is 47.0 cm, so `test/` cannot test the extrapolated V), section 9 (6 limits + next checks), section 10 (tools, who did what, how checked); discussion drafts for sections 5–7 with a red TODO each (section 5 had none: drafted for Caspar in the internal file). Appendix removed (examiners do not read it). Page-limit notes changed to 12. New internal files: `section_1_recommendation_draft.md`, `section_8_test_vs_train_draft.md`; internal section 9 point 8 completed; section 10 table updated. Result: 11 pages, no LaTeX error or overfull line.
 - **Why:** Report deliverable (J7). Rule kept: every number in the submission also exists in `report/internal/`. Discussions must be the team's own words (oral), so they stay marked.
 - **Affects:** `report/submission/` (all sections, `main.tex`, `make_figures.py`, `README.md`, figures), `report/internal/` (sections 1, 5, 6, 8, 9, 10), step J7
+
+### 2026-12-10 · Report fix: 1,005 (not 1,465) trees have a positive check value
+- **Who:** Aristides (decision), check by Claude
+- **Status:** DECIDED (corrects a number in "Task 5 (A18–A19)…", 2026-12-02; no code or model change, pipeline stays frozen)
+- **What:** The count of unchecked `train/` district trees with a bore-dust check value > 0 is **1,005**, not 1,465. The other 460 trees get a computed value between 5.6e-17 and 3.6e-15 CHF: floating-point noise from subtracting two equal expected losses (both results lead to the same decision, so the true value is exactly 0). Any threshold from 1e-12 to 1e-6 gives 1,005. Fixed in `report/submission/sections/07_decision.tex` and `report/internal/section_7_decision_draft.md`, and in the A19 note above. The check list (top 60), its values and every decision are unchanged; notebook 05 still prints 1,465 (`> 0`) and is left as is.
+- **Why:** Found while building the study guide; the report must not state a number that is an artefact of rounding.
+- **Affects:** report section 7, step A19
+
+### 2026-12-10 · Study guide added to the repo (Spanish + Dutch)
+- **Who:** Aristides
+- **Status:** DECIDED
+- **What:** `study/` holds the interactive study guide for the oral: `guia_estudio_es.html` (Spanish, for Aristides) and `studiegids_nl.html` (Dutch translation, for Caspar). Each is one self-contained HTML file (data, figures and scripts inlined; open it in a browser). Model oral answers stay in English. Not part of the hand-in zip (only `code/` and the PDF are submitted).
+- **Why:** Both members must explain the whole pipeline in the oral; the guide walks through every task with the `train/` numbers, interactive labs and 92 practice questions.
+- **Affects:** `study/`
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
