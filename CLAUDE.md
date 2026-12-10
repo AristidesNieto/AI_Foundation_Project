@@ -13,7 +13,7 @@ A forest office has a bark beetle outbreak. We must (a) estimate for every distr
 timber value `V` (from biomass) and its infestation probability `p`, (b) correct `p` with Bayes'
 rule, (c) decide which trees to fell (at most `K`) and which trees a forester should check next
 (`M` bore-dust checks), and (d) deliver a re-runnable script `predict.py` plus a report of at most
-8 pages. The oral exam (15 min) decides our grade, so **both members must understand the whole
+12 pages (raised from 8 by the lecturers, see section 4b). The oral exam (15 min) decides our grade, so **both members must understand the whole
 pipeline**, not only their part.
 
 Source of truth for the task: `docs/handout.md` (same content as `docs/handout.pdf`).
@@ -38,7 +38,7 @@ AI_FoPrjt/
 │   ├── models/            saved fitted models (handout: hand them in)
 │   ├── notebooks/         exploratory analysis (EDA) notebooks
 │   └── figures/           plots used in the report
-└── report/                README.md; internal/ = full report (all context, for us); submission/ = 8-page report
+└── report/                README.md; internal/ = full report (all context, for us); submission/ = 12-page report
 ```
 
 Run commands from inside `code/`. The handout's example call is
@@ -81,6 +81,44 @@ backed by evidence from the raw data, and the cleaning must be **rule-based and 
    full pipeline in the oral. Record AI use in the report (section 10).
 8. **Do not commit or push** without the user's explicit go-ahead. Git is shared, so both members
    check with each other before pushing.
+
+## 4b. Submission and oral exam (official information from the lecturers)
+
+Source: Moodle announcement by Marco Lehmann (oral exam) and the "Updates, clarifications" notes under the
+handout on Moodle; saved here on 2026-12-10. **These override the handout where they differ.**
+
+**Dates**
+- Hand-in: **Saturday 2026-12-12** (team deadline, see log 2026-12-09).
+- Oral exam: 15-minute slot, booked on Moodle, activity "Miniproject Oral Exam Schedule". Booking opens
+  Thu 2026-12-10 07:00, closes Tue 2026-12-15 23:59. Slots are during the normal AIFo lecture/exercise hours,
+  in the lecture/exercise room. Our oral: Wed 2026-12-16. **Come 5 minutes early** (tight schedule; one team
+  in the room at a time, the next waits outside).
+
+**What to submit**
+- **One zip file via Moodle** with the code folder **and** the PDF report. Follow handout "What you hand in".
+- **Report: at most 12 pages, hard limit** (raised from 8). Optional appendix after it: the examiners do not
+  read it and the oral does not use it.
+- **Before submitting (required check):** unzip the zip into a new folder next to `test/` and `facts.yaml`
+  and run `uv run predict.py ../test/district_trees.csv ../facts.yaml` there. If that works, it works for them.
+
+**How they run our code**
+- `uv run predict.py <their held-back data file> <facts file>`, with our `facts.yaml`. The script must take
+  their file as input and run exactly as we run it on `test/`.
+- It is a sanity check: if the results are as expected, they will not discuss them. If `predict.py` fails or
+  the results are outside the expected range, they may ask about possible problems. They will not confront us
+  with data or results we have not seen.
+
+**The oral**
+- No laptop, no presentation. They project our PDF and ask about our data, pipeline, methods and results;
+  they point at figures and numbers in the report and ask us to explain them.
+- **Each student gets questions; both must understand the entire pipeline, methods and results.**
+- Clear, concise answers, no long detours.
+- No Python questions: the code matters less than understanding every step. Be able to explain every method
+  (why we used it, how it works) and every result.
+- GenAI use is explicitly encouraged for implementation.
+
+**Questions to the lecturers:** Moodle forum, exercise sessions or the online 15' Q&A. No e-mails or Teams
+messages.
 
 ## 5. Task 1 — Explore and clean (finishing: J1–J3; Tasks 2–5 are in section 5b)
 
@@ -251,8 +289,10 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 - [x] **J4** `predict.py` end to end (Aristides writes, Caspar reviews): read district file + facts, clean, estimate, biomass, `V`, `p_model`, `p_prior`, `p`, `fell`, check list; write both CSVs unrounded; no NaN; runs on `train/district_trees.csv`.
   → **Done:** `code/predict.py` (Claude with Aristides; Caspar reviews in J5). On `train/`: 3,667 rows, 219 fell, 60 checks; two runs (also from another folder) give byte-identical files; `p_prior`, `p`, `fell` and `V` recomputed from the CSV alone match exactly. Why: log 2026-12-02 "predict.py: never drop rows…".
 - [ ] **J5** Cross-review of Tasks 2–5 (each reads the other's notebook and module, asks questions).
+  → **Pre-freeze technical review done 2026-12-10** (Aristides and Caspar together, with Claude): no bug, × 10 rule for too-small values examined and rejected (changes no decision), edge cases recorded. Why: log 2026-12-10 "Pre-freeze review…". Open: each member can explain the other's tasks (oral prep).
 - [ ] **J6** Only after the pipeline is final: run on `test/`, write report section 8 (`test/` vs `train/`).
-- [ ] **J7** Report sections 1 (recommendation), 9 (limitations), 10 (AI use); final 8-page PDF.
+  → **Part A done (2026-12-09):** train side with 10 × 5-fold CV (`uv run evaluate.py ../train`): biomass RMSE 69.47 ± 10.01 kg, AUC 0.801 ± 0.036, log-loss 0.537 ± 0.042; clean-clone check passed. **Frozen 2026-12-10 18:30** (log "PIPELINE FROZEN"). **test/ run done 2026-12-10:** RMSE 76.17 kg (+0.67 SD), AUC 0.8205 (+0.54 SD), log-loss 0.5117 (−0.61 SD); `predict.py` on `test/` district: 199 felled, net saving CHF 11,504, no error (log "J6: test/ opened once…"). Open: report section 8 text. Why: log 2026-12-09 "J6 part A…".
+- [ ] **J7** Report sections 1 (recommendation), 9 (limitations), 10 (AI use); final PDF (≤ 12 pages, hard limit; section 4b).
 
 ## 6. Conventions
 
@@ -277,7 +317,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 
 ## 7. Open decisions (to settle as a team)
 
-- ~~Which tool writes the 8-page report~~ → LaTeX, decided 2026-12-02 (see log).
+- ~~Which tool writes the report~~ → LaTeX, decided 2026-12-02 (see log).
 - Exact placeholder values and encodings. These are decided by the Task 1 EDA, not in advance.
 - Whether `felling_list.csv` and `check_list.csv` are committed (default: git-ignored; they are regenerated by `predict.py`).
 - Whether the branch workflow in section 6 is accepted by both members.
@@ -792,6 +832,65 @@ reversed, add a new entry that references the old one):
 - **What:** PR #8 (Tasks 4–5, `predict.py`, notebook 05, report sections 6–7 drafts, crew-rule removal) is merged into `main` by Aristides without waiting for Caspar's review. Caspar reviews the merged code in the J5 walk-through and can reopen anything; the pipeline is NOT frozen yet and `test/` is still closed.
 - **Why:** Same reason as PR #3 (2026-11-24): keep `main` up to date so Caspar starts from the finished pipeline. Deviation from section 6 (review before merge), recorded here.
 - **Affects:** section 6, steps J5, J6
+
+### 2026-12-03 · Report sections 9 and 10 drafted
+- **Who:** Claude with Aristides
+- **Status:** PROPOSED (both members review)
+- **What:** `report/internal/section_9_limitations_draft.md`: 8 limits (extrapolated V of the large trees, fixed bore-dust likelihoods, 600-tree calibration, random-selection assumption of Task 4 step 1, estimated inputs, cleaning gaps, constant costs and independent decisions, `test/` point to complete after J6) and 5 next checks. `section_10_ai_use_draft.md`: tools, table of what Claude did vs what the team decided per task, how the AI work was checked; Caspar adds his own tools and both rewrite the closing paragraph.
+- **Why:** Report sections 9 and 10 (part of J7); neither depends on `test/` except point 8.
+- **Affects:** `report/internal/`, `report/README.md`, step J7
+
+### 2026-12-09 · Deadline corrected: submission Saturday 2026-12-12
+- **Who:** Aristides
+- **Status:** DECIDED (corrects "Deadline and timeline", 2026-11-24)
+- **What:** Code + PDF report are handed in on **Saturday 2026-12-12**; the oral exam stays on **Wednesday 2026-12-16**. Plan: 12-09 J6 preparation (train side, clean clone); 12-10 freeze + `test/` run + section 8; 12-10/11 report in LaTeX; 12-12 hand-in; 12-13 to 12-16 oral prep.
+- **Why:** Submission date confirmed by Aristides; the 2026-11-24 entry assumed submission on the day of the oral.
+- **Affects:** section 5b timeline, J6, J7
+
+### 2026-12-09 · J6 part A: train side of the test/ vs train/ table (test/ still closed)
+- **Who:** Claude with Aristides
+- **Status:** DECIDED
+- **What:** `bark/evaluation.py` + `code/evaluate.py` (`uv run evaluate.py ../train`; `--test ../test` only after the freeze). Chosen models only, same constructors as `fit_models.py`. Biomass: `RepeatedKFold(5, 10 repeats, random_state=42)` on the 481 measured felled trees. Infestation: `RepeatedStratifiedKFold(5, 10, 42)` on the 600 inspected trees (stratified, the repeated version of the Task 3 splitter, so it is comparable to C13). Mean ± SD (ddof=1) over 50 folds: **biomass RMSE 69.47 ± 10.01 kg; AUC 0.801 ± 0.036; log-loss 0.537 ± 0.042**. Repeat 1 alone reproduces A11 (69.12 kg) and C13 (log-loss 0.5325). Per-repeat means vary only 69.0–69.8 kg, 0.793–0.812, 0.522–0.548; single folds 51–86 kg, 0.70–0.87, 0.46–0.67. Output in `code/results/` (committed: evidence for section 8, not regenerated by `predict.py`). Two runs byte-identical. Clean clone (`git clone` + `uv sync` + `predict.py` on `train/`) gives outputs byte-identical to the local ones. Test side (`test_biomass_rmse`, `test_infestation_metrics`) written but not run; the test RMSE uses measured felled trees only, like the train CV.
+- **Why:** Handout "Compare test/ with train/": the SD over 50 folds is the yardstick for whether a test value is surprising. Doing this before opening `test/` keeps it independent of the test data. Caspar is asked before the freeze whether he wants to change anything in the models.
+- **Affects:** `code/src/bark/evaluation.py`, `code/evaluate.py`, `code/results/`, step J6, report section 8
+
+### 2026-12-10 · Pre-freeze review: too-small values stay "missing → estimate" (× 10 rejected)
+- **Who:** Aristides and Caspar (decision), review and simulation by Claude
+- **Status:** DECIDED (confirms rule 4 of `clean_measurements()`; settles the open note in "Too-small values: missing + estimate, not ×10", 2026-11-24)
+- **What:** Review of the whole pipeline (`predict.py`, cleaning, estimation, Bayes, decision) before the freeze: no bug, no required change. One optional change examined: heights < 5 m and diameters < 5 cm look like decimal errors (× 10 fits the tree's other size in all 13 `train/` rows: felled 1, inspected 1, district 11). Simulated in memory with a × 10 rule, refitting the same models (`code/notebooks/pre_freeze_x10_check.py`; nothing in `models/` written): biomass formula −4.716 + 2.036 log d + 1.086 log h → −4.692 + 2.041 log d + 1.074 log h (481 → 482 felled trees); **0 trees change `fell`** (219 both); check list **same 60 trees**, same first 10, 19 change place; net saving 13,194 → 13,172; plan loss 75,508 → 75,515; 10 × 5-fold CV biomass RMSE 69.47 ± 10.01 → 68.99 ± 12.21 kg, AUC 0.8008 and log-loss 0.5371 unchanged; on the 11 district trees V moves by at most CHF 36 (T110772 683 → 648), none felled in either version; all other trees ≤ CHF 3.5 in V and ≤ 0.0012 in p. **Decision: keep the current rule.**
+  Smaller edge cases checked, no change (handout: no rule for problems `train/` does not show): (1) a placeholder like 999 in the diameter would become 99.9 cm through the mm rule; (2) an unknown `bore_dust` spelling becomes NaN = not checked (keeps `p_prior`, can enter the check list); an unknown `infested` label only drops that tree from fitting; (3) an unknown aspect spelling falls back to the train mode S (already logged 2026-12-03); (4) a missing site value in `test/` felled trees would stop `evaluate.py` with an error (`predict.py` fills site values with the train median), to be fixed as a bug if it happens. Also confirmed: formulas match the handout, outputs reproducible, no rows dropped, every parameter read from `facts.yaml`, `caspar` and `aristides` branches have identical content.
+- **Why:** × 10 changes no decision and no CV number beyond noise, so the simpler, consistent rule ("impossible → missing → estimate from the other size") is kept. Cost, stated in report section 9: on `test_exam/` these rows (about 0.3 % of trees) get an estimate within about 0–20 % instead of the probably exact value, which may matter for the lecturers' check "which data problems your script repairs".
+- **Affects:** `code/src/bark/clean_shared.py` (unchanged), `code/notebooks/pre_freeze_x10_check.py`, `report/internal/inspected_district_sections_2_3_draft.md` (section 3), `report/internal/section_9_limitations_draft.md` (point 6), step J5
+
+### 2026-12-10 18:30 CET · PIPELINE FROZEN
+- **Who:** Aristides and Caspar (agreed together)
+- **Status:** DECIDED
+- **What:** The pipeline is final. Frozen state = the commit that adds this entry; its `code/src/`, `code/models/`, `code/predict.py`, `code/fit_models.py`, `code/evaluate.py` are identical to commit `2887d99` (no code or model change since `1092522`, 2026-12-09). Saved models: `felled_estimators.joblib`, `size_estimators.joblib`, `biomass_model.joblib` (power law + altitude), `infestation_model.joblib` (logistic regression + kNN share k = 15, sample share 0.425). Next: `test/` is opened once (`uv run evaluate.py ../train --test ../test`, `uv run predict.py ../test/district_trees.csv ../facts.yaml`). From here on, models are not changed or refitted; any later code change is a bug fix (the script crashes or writes a wrong value), logged as such with its reason, never tuning to `test/`.
+- **Why:** Handout: "Do not open `test/` until your pipeline is final … Do not change or refit your models afterwards."
+- **Affects:** all of `code/`, steps J6, J7, report section 8
+
+### 2026-12-10 · J6: test/ opened once, frozen pipeline (commit fe73c6b) — results
+- **Who:** Aristides and Caspar (ran both commands themselves); checks by Claude
+- **Status:** DECIDED (facts; no code or model changed, no bug found)
+- **What:** (1) `uv run evaluate.py ../train --test ../test` (table saved in `code/results/comparison_table.csv`, unrounded):
+
+    | Number | train/: mean ± SD (50 folds) | test/ | Distance in SD |
+    |---|---|---|---|
+    | Biomass RMSE | 69.47 ± 10.01 kg | 76.17 kg (155 measured felled trees) | +0.67 |
+    | AUC | 0.8008 ± 0.0364 | 0.8205 (200 inspected trees) | +0.54 |
+    | Log-loss | 0.5371 ± 0.0416 | 0.5117 | −0.61 |
+
+  All three within 1 SD; `test/` inspected infested share 0.425 = train (same sampling design, so the Task 4 step 1 correction applies unchanged).
+  (2) `uv run predict.py ../test/district_trees.csv ../facts.yaml`: ran without error or warning; 3,666 rows = input, 0 empty cells, 0 duplicate `tree_id`; bore_dust found 50 / not found 237 / empty 3,379. Recomputed from the CSV alone: `p_prior` and `p` match exactly (max diff 0.0), `fell` = rule (199 qualify, K = 335 not binding). Results (train/ district in brackets): **199 felled** (219); net saving **CHF 11,504** (13,194); plan loss **CHF 74,325** (75,508); loss without felling 85,829 (88,702); "Leave, infested" 77.2 % of the loss (75.3 %); mean p_model 0.325 (0.328), mean p_prior 0.0819 (0.0835; district share 0.085); total V CHF 494,666 (494,381); 425 trees thicker than 47.7 cm (425); check list 60 trees, values CHF 38.04 → 29.07 (40.9 → 29.2), 25 of them in the felling list (30), none already checked.
+- **Why:** Handout "Compare test/ with train/": no value is more than about 2 SD from the train mean, so nothing needs a special explanation and nothing points to a bug; the CV estimate held on new data. Biomass slightly worse and infestation slightly better = ordinary variation (a real problem would be far out and one-sided). The two districts give almost the same decisions and totals, as expected for two samples of one forest.
+- **Affects:** `code/results/comparison_table.csv`, step J6, report sections 8 and 9 (point 8)
+
+### 2026-12-10 · Official submission and oral information saved; page limit 12
+- **Who:** Aristides
+- **Status:** DECIDED (information from the lecturers)
+- **What:** Moodle announcement on the oral and the handout updates saved as section 4b. Key changes: the report limit is **12 pages (hard)**, not 8; hand-in is **one zip (code folder + PDF) via Moodle**; required pre-submission check = unzip next to `test/` and `facts.yaml` and run `predict.py` there; the oral uses only our PDF (projected), every student is asked, no Python questions. "8 pages" mentions in sections 1, 2, 5b and 7 updated; older log entries keep their wording (they were true when written).
+- **Why:** These rules decide how the report is cut (12 pages leaves room for more of `report/internal/`) and how the code folder is packaged.
+- **Affects:** section 4b (new), sections 1, 2, 5b (J7), 7, `report/README.md`, report work (J7)
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
