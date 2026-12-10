@@ -3,7 +3,7 @@
 | Folder | Version | Audience | Rules |
 |---|---|---|---|
 | `internal/` | **Full report** (project dossier) | Aristides and Caspar: oral preparation, hand-over between sessions | No page limit. Every number, every figure, every decision with its reason, alternatives we rejected, open doubts. Markdown. |
-| `submission/` | **Submitted report** | Examiners | At most 8 A4 pages + optional appendix, handout section order 1–10, 12 pt body, captions and axis labels with units. Built from `internal/` by cutting, never with new content. LaTeX (decided 2026-12-02). |
+| `submission/` | **Submitted report** | Examiners | At most **12** A4 pages (hard limit, raised from 8; CLAUDE.md section 4b) + optional appendix, handout section order 1–10, 12 pt body, captions and axis labels with units. Built from `internal/` by cutting, never with new content. LaTeX (decided 2026-12-02). |
 
 **Workflow:** write each section in `internal/` first (owner of the task), then condense it into `submission/`.
 Any number in `submission/` must also appear in `internal/`. If a number changes, change it in `internal/` first.

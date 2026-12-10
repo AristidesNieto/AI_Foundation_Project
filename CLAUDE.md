@@ -13,7 +13,7 @@ A forest office has a bark beetle outbreak. We must (a) estimate for every distr
 timber value `V` (from biomass) and its infestation probability `p`, (b) correct `p` with Bayes'
 rule, (c) decide which trees to fell (at most `K`) and which trees a forester should check next
 (`M` bore-dust checks), and (d) deliver a re-runnable script `predict.py` plus a report of at most
-8 pages. The oral exam (15 min) decides our grade, so **both members must understand the whole
+12 pages (raised from 8 by the lecturers, see section 4b). The oral exam (15 min) decides our grade, so **both members must understand the whole
 pipeline**, not only their part.
 
 Source of truth for the task: `docs/handout.md` (same content as `docs/handout.pdf`).
@@ -38,7 +38,7 @@ AI_FoPrjt/
 │   ├── models/            saved fitted models (handout: hand them in)
 │   ├── notebooks/         exploratory analysis (EDA) notebooks
 │   └── figures/           plots used in the report
-└── report/                README.md; internal/ = full report (all context, for us); submission/ = 8-page report
+└── report/                README.md; internal/ = full report (all context, for us); submission/ = 12-page report
 ```
 
 Run commands from inside `code/`. The handout's example call is
@@ -81,6 +81,44 @@ backed by evidence from the raw data, and the cleaning must be **rule-based and 
    full pipeline in the oral. Record AI use in the report (section 10).
 8. **Do not commit or push** without the user's explicit go-ahead. Git is shared, so both members
    check with each other before pushing.
+
+## 4b. Submission and oral exam (official information from the lecturers)
+
+Source: Moodle announcement by Marco Lehmann (oral exam) and the "Updates, clarifications" notes under the
+handout on Moodle; saved here on 2026-12-10. **These override the handout where they differ.**
+
+**Dates**
+- Hand-in: **Saturday 2026-12-12** (team deadline, see log 2026-12-09).
+- Oral exam: 15-minute slot, booked on Moodle, activity "Miniproject Oral Exam Schedule". Booking opens
+  Thu 2026-12-10 07:00, closes Tue 2026-12-15 23:59. Slots are during the normal AIFo lecture/exercise hours,
+  in the lecture/exercise room. Our oral: Wed 2026-12-16. **Come 5 minutes early** (tight schedule; one team
+  in the room at a time, the next waits outside).
+
+**What to submit**
+- **One zip file via Moodle** with the code folder **and** the PDF report. Follow handout "What you hand in".
+- **Report: at most 12 pages, hard limit** (raised from 8). Optional appendix after it: the examiners do not
+  read it and the oral does not use it.
+- **Before submitting (required check):** unzip the zip into a new folder next to `test/` and `facts.yaml`
+  and run `uv run predict.py ../test/district_trees.csv ../facts.yaml` there. If that works, it works for them.
+
+**How they run our code**
+- `uv run predict.py <their held-back data file> <facts file>`, with our `facts.yaml`. The script must take
+  their file as input and run exactly as we run it on `test/`.
+- It is a sanity check: if the results are as expected, they will not discuss them. If `predict.py` fails or
+  the results are outside the expected range, they may ask about possible problems. They will not confront us
+  with data or results we have not seen.
+
+**The oral**
+- No laptop, no presentation. They project our PDF and ask about our data, pipeline, methods and results;
+  they point at figures and numbers in the report and ask us to explain them.
+- **Each student gets questions; both must understand the entire pipeline, methods and results.**
+- Clear, concise answers, no long detours.
+- No Python questions: the code matters less than understanding every step. Be able to explain every method
+  (why we used it, how it works) and every result.
+- GenAI use is explicitly encouraged for implementation.
+
+**Questions to the lecturers:** Moodle forum, exercise sessions or the online 15' Q&A. No e-mails or Teams
+messages.
 
 ## 5. Task 1 — Explore and clean (finishing: J1–J3; Tasks 2–5 are in section 5b)
 
@@ -254,7 +292,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
   → **Pre-freeze technical review done 2026-12-10** (Aristides and Caspar together, with Claude): no bug, × 10 rule for too-small values examined and rejected (changes no decision), edge cases recorded. Why: log 2026-12-10 "Pre-freeze review…". Open: each member can explain the other's tasks (oral prep).
 - [ ] **J6** Only after the pipeline is final: run on `test/`, write report section 8 (`test/` vs `train/`).
   → **Part A done (2026-12-09):** train side with 10 × 5-fold CV (`uv run evaluate.py ../train`): biomass RMSE 69.47 ± 10.01 kg, AUC 0.801 ± 0.036, log-loss 0.537 ± 0.042; clean-clone check passed. **Frozen 2026-12-10 18:30** (log "PIPELINE FROZEN"). **test/ run done 2026-12-10:** RMSE 76.17 kg (+0.67 SD), AUC 0.8205 (+0.54 SD), log-loss 0.5117 (−0.61 SD); `predict.py` on `test/` district: 199 felled, net saving CHF 11,504, no error (log "J6: test/ opened once…"). Open: report section 8 text. Why: log 2026-12-09 "J6 part A…".
-- [ ] **J7** Report sections 1 (recommendation), 9 (limitations), 10 (AI use); final 8-page PDF.
+- [ ] **J7** Report sections 1 (recommendation), 9 (limitations), 10 (AI use); final PDF (≤ 12 pages, hard limit; section 4b).
 
 ## 6. Conventions
 
@@ -279,7 +317,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 
 ## 7. Open decisions (to settle as a team)
 
-- ~~Which tool writes the 8-page report~~ → LaTeX, decided 2026-12-02 (see log).
+- ~~Which tool writes the report~~ → LaTeX, decided 2026-12-02 (see log).
 - Exact placeholder values and encodings. These are decided by the Task 1 EDA, not in advance.
 - Whether `felling_list.csv` and `check_list.csv` are committed (default: git-ignored; they are regenerated by `predict.py`).
 - Whether the branch workflow in section 6 is accepted by both members.
@@ -846,6 +884,13 @@ reversed, add a new entry that references the old one):
   (2) `uv run predict.py ../test/district_trees.csv ../facts.yaml`: ran without error or warning; 3,666 rows = input, 0 empty cells, 0 duplicate `tree_id`; bore_dust found 50 / not found 237 / empty 3,379. Recomputed from the CSV alone: `p_prior` and `p` match exactly (max diff 0.0), `fell` = rule (199 qualify, K = 335 not binding). Results (train/ district in brackets): **199 felled** (219); net saving **CHF 11,504** (13,194); plan loss **CHF 74,325** (75,508); loss without felling 85,829 (88,702); "Leave, infested" 77.2 % of the loss (75.3 %); mean p_model 0.325 (0.328), mean p_prior 0.0819 (0.0835; district share 0.085); total V CHF 494,666 (494,381); 425 trees thicker than 47.7 cm (425); check list 60 trees, values CHF 38.04 → 29.07 (40.9 → 29.2), 25 of them in the felling list (30), none already checked.
 - **Why:** Handout "Compare test/ with train/": no value is more than about 2 SD from the train mean, so nothing needs a special explanation and nothing points to a bug; the CV estimate held on new data. Biomass slightly worse and infestation slightly better = ordinary variation (a real problem would be far out and one-sided). The two districts give almost the same decisions and totals, as expected for two samples of one forest.
 - **Affects:** `code/results/comparison_table.csv`, step J6, report sections 8 and 9 (point 8)
+
+### 2026-12-10 · Official submission and oral information saved; page limit 12
+- **Who:** Aristides
+- **Status:** DECIDED (information from the lecturers)
+- **What:** Moodle announcement on the oral and the handout updates saved as section 4b. Key changes: the report limit is **12 pages (hard)**, not 8; hand-in is **one zip (code folder + PDF) via Moodle**; required pre-submission check = unzip next to `test/` and `facts.yaml` and run `predict.py` there; the oral uses only our PDF (projected), every student is asked, no Python questions. "8 pages" mentions in sections 1, 2, 5b and 7 updated; older log entries keep their wording (they were true when written).
+- **Why:** These rules decide how the report is cut (12 pages leaves room for more of `report/internal/`) and how the code folder is packaged.
+- **Affects:** section 4b (new), sections 1, 2, 5b (J7), 7, `report/README.md`, report work (J7)
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
