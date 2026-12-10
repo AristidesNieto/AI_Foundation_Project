@@ -253,7 +253,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 - [ ] **J5** Cross-review of Tasks 2–5 (each reads the other's notebook and module, asks questions).
   → **Pre-freeze technical review done 2026-12-10** (Aristides and Caspar together, with Claude): no bug, × 10 rule for too-small values examined and rejected (changes no decision), edge cases recorded. Why: log 2026-12-10 "Pre-freeze review…". Open: each member can explain the other's tasks (oral prep).
 - [ ] **J6** Only after the pipeline is final: run on `test/`, write report section 8 (`test/` vs `train/`).
-  → **Part A done (2026-12-09):** train side with 10 × 5-fold CV (`uv run evaluate.py ../train`): biomass RMSE 69.47 ± 10.01 kg, AUC 0.801 ± 0.036, log-loss 0.537 ± 0.042; clean-clone check passed. **Frozen 2026-12-10 18:30** (log "PIPELINE FROZEN"). Open: `uv run evaluate.py ../train --test ../test`, `predict.py` on `test/`, section 8. Why: log 2026-12-09 "J6 part A…".
+  → **Part A done (2026-12-09):** train side with 10 × 5-fold CV (`uv run evaluate.py ../train`): biomass RMSE 69.47 ± 10.01 kg, AUC 0.801 ± 0.036, log-loss 0.537 ± 0.042; clean-clone check passed. **Frozen 2026-12-10 18:30** (log "PIPELINE FROZEN"). **test/ run done 2026-12-10:** RMSE 76.17 kg (+0.67 SD), AUC 0.8205 (+0.54 SD), log-loss 0.5117 (−0.61 SD); `predict.py` on `test/` district: 199 felled, net saving CHF 11,504, no error (log "J6: test/ opened once…"). Open: report section 8 text. Why: log 2026-12-09 "J6 part A…".
 - [ ] **J7** Report sections 1 (recommendation), 9 (limitations), 10 (AI use); final 8-page PDF.
 
 ## 6. Conventions
@@ -830,6 +830,22 @@ reversed, add a new entry that references the old one):
 - **What:** The pipeline is final. Frozen state = the commit that adds this entry; its `code/src/`, `code/models/`, `code/predict.py`, `code/fit_models.py`, `code/evaluate.py` are identical to commit `2887d99` (no code or model change since `1092522`, 2026-12-09). Saved models: `felled_estimators.joblib`, `size_estimators.joblib`, `biomass_model.joblib` (power law + altitude), `infestation_model.joblib` (logistic regression + kNN share k = 15, sample share 0.425). Next: `test/` is opened once (`uv run evaluate.py ../train --test ../test`, `uv run predict.py ../test/district_trees.csv ../facts.yaml`). From here on, models are not changed or refitted; any later code change is a bug fix (the script crashes or writes a wrong value), logged as such with its reason, never tuning to `test/`.
 - **Why:** Handout: "Do not open `test/` until your pipeline is final … Do not change or refit your models afterwards."
 - **Affects:** all of `code/`, steps J6, J7, report section 8
+
+### 2026-12-10 · J6: test/ opened once, frozen pipeline (commit fe73c6b) — results
+- **Who:** Aristides and Caspar (ran both commands themselves); checks by Claude
+- **Status:** DECIDED (facts; no code or model changed, no bug found)
+- **What:** (1) `uv run evaluate.py ../train --test ../test` (table saved in `code/results/comparison_table.csv`, unrounded):
+
+    | Number | train/: mean ± SD (50 folds) | test/ | Distance in SD |
+    |---|---|---|---|
+    | Biomass RMSE | 69.47 ± 10.01 kg | 76.17 kg (155 measured felled trees) | +0.67 |
+    | AUC | 0.8008 ± 0.0364 | 0.8205 (200 inspected trees) | +0.54 |
+    | Log-loss | 0.5371 ± 0.0416 | 0.5117 | −0.61 |
+
+  All three within 1 SD; `test/` inspected infested share 0.425 = train (same sampling design, so the Task 4 step 1 correction applies unchanged).
+  (2) `uv run predict.py ../test/district_trees.csv ../facts.yaml`: ran without error or warning; 3,666 rows = input, 0 empty cells, 0 duplicate `tree_id`; bore_dust found 50 / not found 237 / empty 3,379. Recomputed from the CSV alone: `p_prior` and `p` match exactly (max diff 0.0), `fell` = rule (199 qualify, K = 335 not binding). Results (train/ district in brackets): **199 felled** (219); net saving **CHF 11,504** (13,194); plan loss **CHF 74,325** (75,508); loss without felling 85,829 (88,702); "Leave, infested" 77.2 % of the loss (75.3 %); mean p_model 0.325 (0.328), mean p_prior 0.0819 (0.0835; district share 0.085); total V CHF 494,666 (494,381); 425 trees thicker than 47.7 cm (425); check list 60 trees, values CHF 38.04 → 29.07 (40.9 → 29.2), 25 of them in the felling list (30), none already checked.
+- **Why:** Handout "Compare test/ with train/": no value is more than about 2 SD from the train mean, so nothing needs a special explanation and nothing points to a bug; the CV estimate held on new data. Biomass slightly worse and infestation slightly better = ordinary variation (a real problem would be far out and one-sided). The two districts give almost the same decisions and totals, as expected for two samples of one forest.
+- **Affects:** `code/results/comparison_table.csv`, step J6, report sections 8 and 9 (point 8)
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 
