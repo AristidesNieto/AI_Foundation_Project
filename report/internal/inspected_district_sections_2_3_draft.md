@@ -95,6 +95,19 @@ code (`clean_shared`, `clean_inspected`, `clean_district`, `estimate_size`), app
 For every value rescaled by rules 2 and 3, the height/diameter ratio afterwards lies inside the range of the
 felled trees (0.6–1.3), which supports reading them as unit errors.
 
+**Problem 5: the alternative ×10, checked and not adopted (2026-12-10, before the freeze).** The too-small values
+look like decimal errors as well: in all 13 `train/` rows (felled 1, inspected 1, district 11), the value × 10
+agrees with the tree's other size (e.g. felled T742819: 1.6 → 16.0 cm, our estimate 17.4 cm; district heights
+1.7–4.0 → 17–40 m, our estimates 18.8–42.0 m; largest gap one height, 30.0 m by × 10 against 24.9 m
+estimated). We simulated a "× 10" rule in memory, refitted the same models and reran the pipeline
+(`code/notebooks/pre_freeze_x10_check.py`): **no tree changes its felling decision** (219 felled in both), the
+check list holds **the same 60 trees** with the same first 10 (19 change place further down), the net saving
+moves from CHF 13,194 to 13,172, and the 10 × 5-fold CV numbers stay within noise (biomass RMSE 69.47 ± 10.01
+→ 68.99 ± 12.21 kg; AUC 0.8008 and log-loss 0.5371 unchanged). On the 11 district trees, V moves by at most
+CHF 36 (T110772: 683 → 648) and none is felled in either version. We kept one simple rule ("impossible →
+missing → estimate from the other size"), because the alternative changes no decision. The cost: on new data
+these rows get an estimate within about 0–20 % instead of the probably exact value (see Section 9, point 6).
+
 **Estimation.** Inspected and district trees have no biomass, so missing values are estimated from the other
 size measurement with linear models on the logarithms: log(height) from log(diameter), and the reverse. Both
 are fitted on the 4154 `train/` trees (all three files) with both values observed (R² 0.87), and saved in

@@ -41,6 +41,21 @@ after the `test/` run (J6). Numbers are for `train/`; the source of each is give
    list falls back to the most common aspect (S), not to its meaning. If a value is still missing
    after cleaning, `predict.py` stops with an error instead of writing a list.
 
+   Pre-freeze review (2026-12-10, Aristides and Caspar, with Claude) of the edge cases on new data:
+   - **Too-small values are estimated, not multiplied by 10.** Heights under 5 m and diameters under
+     5 cm are most likely decimal errors (× 10 fits the tree's other size in all 13 `train/` rows).
+     We estimate them instead. A simulation with a × 10 rule changed no felling decision and kept the
+     same 60 trees in the check list (Section 3), so we kept the simpler rule. On `test_exam/` these
+     rows will be close to, but probably not exactly, the true value.
+   - **A placeholder such as 999** in the diameter would be read as mm and become 99.9 cm, a
+     plausible value. `train/` has no such placeholder, so there is no rule for it (handout).
+   - **An unknown `bore_dust` spelling** becomes missing, so the tree is treated as not checked: it
+     keeps `p_prior` and can enter the check list. An unknown `infested` label drops that tree from
+     model fitting only.
+   - **A missing site value in the felled trees of a new file** (e.g. altitude) would stop
+     `evaluate.py` with an error instead of giving a wrong RMSE; `predict.py` itself fills site
+     values with the train median.
+
 7. **One cost per box, decided tree by tree.** L, S and F are the same for every tree, and the rule
    treats trees as independent. In reality, damage to neighbours S depends on how many spruces
    stand nearby, and felling one infested tree lowers the risk of its neighbours. The plan does not
