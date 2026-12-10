@@ -1,0 +1,73 @@
+% Submitted report, AIFo HS2026 mini-project "Which spruces should be felled?"
+% Rules (handout + lecturers' update): at most 12 A4 pages (hard limit) + optional appendix; body 12 pt;
+% tables, captions and text in figures at least 10 pt; every figure has a caption,
+% axes labelled with units. Sections 1-10 in the handout order.
+% Content is cut from report/internal/ only: no number here that is not there.
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{tikz} % tree diagram, section 6 (after xcolor: option clash otherwise)
+\usetikzlibrary{arrows.meta}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption} % \small at 12 pt = 10.95 pt >= 10 pt
+\usepackage{subcaption}
+\usepackage[section]{placeins} % no float drifts into another section
+\usepackage{float} % [H] keeps a figure inside its section
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}{../../code/figures/}} % figures/ = print-size versions (make_figures.py)
+
+% Compact layout (limit: 12 pages, CLAUDE.md section 4b)
+\setlist{nosep,leftmargin=*}
+\titlespacing*{\section}{0pt}{8pt plus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 2pt}{2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em} % avoid overfull lines from \code{} words
+\setlength{\textfloatsep}{8pt plus 2pt}
+\setlength{\floatsep}{6pt plus 2pt}
+
+% Table style: grey header, light zebra rows, a bit more air, colours without gaps at the rules
+\renewcommand{\arraystretch}{1.25}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\newcommand{\tablehead}{\rowcolor{gray!22}}
+\newcommand{\zebra}{\rowcolors{2}{gray!8}{white}}
+
+% Placeholders: must all be gone before submission (grep for \todo)
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Which spruces should be felled?}\\[2pt]
+  AIFo HS2026 mini-project \quad$\cdot$\quad Aristides Nieto, Caspar \todo{surname} \quad$\cdot$\quad Dec.\ 2026\\[2pt]
+  \textcolor{red}{\textbf{FIRST DRAFT, 10 Dec.\ 2026: not for submission}} % remove before submitting
+\end{center}
+
+\input{sections/01_recommendation}
+\input{sections/02_eda}
+\input{sections/03_cleaning}
+\input{sections/04_timber_value}
+\input{sections/05_infestation}
+\input{sections/06_bayes}
+\input{sections/07_decision}
+\input{sections/08_test_vs_train}
+\input{sections/09_limitations}
+\input{sections/10_ai_use}
+
+% ---------------------------------------------------------------- end of the report (max. 12 pages)
+% No appendix: the examiners do not read it and the oral does not use it (CLAUDE.md section 4b).
+
+\end{document}

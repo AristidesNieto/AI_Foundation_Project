@@ -83,8 +83,11 @@ values of the probabilities matter, which is measured by log-loss and calibratio
 All three models stay within 0.1 of the diagonal in every bin. The logistic regression alone puts
 almost all trees between 0.2 and 0.6, so it is calibrated but separates poorly. kNN is slightly too
 high between 0.2 and 0.6 (would fell a few too many healthy trees). The chosen model is within 0.03
-in four bins; in the top bin it is 0.07 too low (says 0.86, 0.93 are infested), which only concerns
-trees that are felled anyway. No probabilities are adjusted.
+in four bins; in the top bin it is 0.07 too low (says 0.86, 0.93 are infested), which mostly concerns
+trees that are felled anyway: of the 131 district trees with `p_model` ≥ 0.8, 122 are felled. The other 9
+are cheap trees (V CHF 35–129, p 0.17–0.38 after Task 4, below their break-even); since the model is too
+low there, their true p is probably higher, so the felling list is, if anything, a few trees too short
+(checked 2026-12-10). No probabilities are adjusted.
 
 ## Choice and result
 
@@ -95,6 +98,10 @@ logistic regression always outputs a value strictly between 0 and 1. These proba
 trees like the inspected sample (42.5 % infested); Task 4 corrects them to the district, where only
 8.5 % are infested. Figure: `code/figures/infestation_p_model_district.png`.
 
-## Discussion (Caspar, to write)
+## Discussion (Caspar: rewrite in your own words)
 
-*2–3 sentences: what did we learn, which choice are we least sure of.*
+*Draft (Claude, 2026-12-10):* Where a tree stands says more than what it is: the share of infested
+neighbours was the strongest feature (odds ratio 3.07 per SD) and lowered the log-loss from 0.639 to
+0.532, while aspect W and altitude lost their effect once location was in the model. We are least sure
+about the neighbour feature for district trees far from all 600 inspected trees, and about the top bin,
+where the model is 0.07 too low.

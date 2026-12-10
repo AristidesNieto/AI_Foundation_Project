@@ -1,0 +1,16 @@
+% Source: report/internal/section_1_recommendation_draft.md (train/ district, predict.py output).
+% Handout: how many trees to fell, expected net saving, expected loss from the trees
+% left standing, which trees to check next. For the forest office, a few sentences.
+\section{Recommendation}
+
+For the 3,667 district trees we recommend to \textbf{fell 219 trees} (\code{fell = 1} in
+\code{felling\_list.csv}): every tree whose expected loss if left standing, $p\,(LV+S)$, is larger than
+the felling cost of CHF 85. The crew capacity of $K = 335$ is not reached. The \textbf{expected net saving
+is CHF 13,194} against felling nothing. The \textbf{expected loss from the trees left standing is
+CHF 56,893}: about 221 infested trees are expected among the 3,448 trees left, but each one is below its
+break-even probability, so felling it would cost more than it saves on average. The foresters should
+\textbf{check the 60 trees of \code{check\_list.csv} next}, starting with T429946 (value of a check
+CHF 40.9 down to 29.2). They lie close to their break-even probability and are valuable, so the bore-dust
+result decides them; 30 of them are on the felling list and should be checked before they are felled.
+The values of the largest trees are extrapolated (Section~\ref{sec:limits}); on the \code{test/} district
+the same pipeline gives a very similar plan (199 trees, CHF 11,504; Section~\ref{sec:test}).

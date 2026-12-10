@@ -1,0 +1,69 @@
+% Budget: ~1 page. Source: section_4_biomass_draft.md.
+\section{Timber value}
+\label{sec:timber}
+
+We predict the biomass of every district tree and compute $V = \text{biomass} \times
+\text{price\_per\_kg}$. Models are fitted on the \textbf{481 felled trees with diameter and height
+both measured}: in the other 59, a size was estimated from the biomass itself (Section~\ref{sec:cleaning}),
+which would put the target into the inputs. All models are compared by 5-fold CV (shuffled, fixed seed);
+log-model predictions are transformed back with $\exp$ before the RMSE in kg.
+
+\textbf{Raw values or logarithms?} A linear model on the raw values leaves U-shaped residuals whose
+spread grows with the prediction, and predicts negative biomass (down to $-200$\,kg) for small trees
+(Figure~\ref{fig:biomass}, left). On logarithms, $\log(\text{biomass}) = w_0 + w_1\log d + w_2\log h$,
+the residuals form a flat band (middle): biomass follows a \textbf{power law} $a\,d^{b}h^{c}$, with
+$b \approx 2.1$ and $c \approx 0.95$, close to stem volume ($\propto d^2h$).
+
+\textbf{Site properties.} Only altitude shows a pattern in the log residuals ($r = 0.22$); aspect, crew,
+batch, spruce share, water deficit and coordinates show none ($|r| < 0.08$). Adding altitude gains only
+0.7\,kg against a fold SD of about 10\,kg, so we compared both models on the same folds (10\,$\times$\,5-fold):
+altitude wins in 74\,\% of the 50 folds (+2.3\,\% biomass per 100\,m). The district altitudes lie inside the
+felled range, so this term never extrapolates. Water deficit adds nothing on top; spruce share and aspect
+make the model worse.
+
+\begin{table}[h]
+  \centering\small\zebra
+  \caption{5-fold CV RMSE of the biomass models (felled trees, $n = 481$).}
+  \label{tab:biomass}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \tablehead \textbf{Model} & \textbf{RMSE (kg)} & \textbf{SD over folds} \\
+    \midrule
+    Baseline: mean biomass of the training fold & 350.8 & 18.9 \\
+    Linear, raw values                           & 114.7 & 4.8 \\
+    Linear, logarithms (power law)               & 69.8  & 10.5 \\
+    \textbf{Power law + altitude (chosen)}       & \textbf{69.1} & \textbf{10.4} \\
+    Random forest ($d$, $h$, altitude; 500 trees) & 74.2 & 12.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Extrapolation.} The 481 measured felled trees reach 47.7\,cm and 41.8\,m, the district trees 79.7\,cm and 51.8\,m.
+\textbf{425 district trees (11.6\,\%) lie outside the felled range}, and they hold \textbf{38.7\,\% of the total
+timber value}. Inside the range, random forest and power law agree (median gap 13\,kg). Beyond 47.7\,cm the
+forest stays flat at about 1.4\,t, because it can only average biomasses it has seen, while the power law keeps
+growing with $d^2h$ (Figure~\ref{fig:biomass}, right). We trust the power law: a 75\,cm stem has about 2.5 times
+the cross-section of a 48\,cm stem, the law is physically motivated, and the forest is also worse in CV.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics{biomass.pdf}
+  \caption{Left and middle: residuals of the linear model on raw values and on logarithms (felled trees,
+  $n=481$). Right: predicted biomass of the district trees ($n=3{,}667$); right of the dashed line (largest
+  felled diameter) the random forest stays flat, the power law follows $d^2h$.}
+  \label{fig:biomass}
+\end{figure}
+
+\textbf{Chosen model}, fitted on all 481 measured trees and saved:
+\[
+  \log(\text{biomass}_\text{kg}) = -4.716 + 2.036\,\log d_\text{cm} + 1.086\,\log h_\text{m} + 0.000230\,\text{altitude}_\text{m}.
+\]
+It cuts the baseline error by 80\,\% (typical error about $\pm 12$\,\% of a tree's biomass). For the district
+trees, biomass ranges from 30 to 5,729\,kg; with CHF 0.20/kg, \textbf{$V$ ranges from CHF 6 to 1,146} (median 85,
+total CHF 494,381).
+
+\paragraph{Discussion.} \todo{Aristides: check / rewrite in your own words.} The biomass follows a power law
+very closely: taking logarithms turned a poorly fitting linear model into one that explains 98\,\% of the
+variance, and altitude was the only site property that helped a little. We are least sure about the value of
+the thickest district trees: no felled tree is thicker than 47.7\,cm, so their $V$ is an extrapolation, and
+these 11.6\,\% of the trees hold almost 40\,\% of the timber value.

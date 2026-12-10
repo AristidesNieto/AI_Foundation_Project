@@ -1,0 +1,38 @@
+% Source: report/internal/section_8_test_vs_train_draft.md; code/results/comparison_table.csv
+% (uv run evaluate.py ../train --test ../test, frozen pipeline, commit fe73c6b, 2026-12-10).
+\section{\texorpdfstring{\code{test/}}{test/} compared with \texorpdfstring{\code{train/}}{train/}}
+\label{sec:test}
+
+On \code{train/} we repeated the 5-fold CV of the chosen models 10 times with new random splits:
+\code{RepeatedKFold} for biomass (481 measured felled trees) and its stratified version for AUC and
+log-loss (600 inspected trees; each fold keeps the infested share of 0.425, as in Section~\ref{sec:infestation}).
+After the pipeline was frozen, \code{test/} was used once: the saved models, not refitted, were applied to its
+155 felled trees with measured sizes and its 200 inspected trees.
+
+\begin{table}[H]
+  \centering\small\zebra
+  \caption{\code{train/}: mean $\pm$ SD over 50 folds (10\,$\times$\,5-fold). \code{test/}: computed once.
+  Distance in SD = (\code{test/} $-$ mean) / SD.}
+  \label{tab:test}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \tablehead \textbf{Number} & \textbf{\code{train/}: mean $\pm$ SD} & \textbf{\code{test/}} & \textbf{Distance in SD} \\
+    \midrule
+    Biomass RMSE (kg) & 69.5 $\pm$ 10.0   & 76.2  & $+0.67$ \\
+    AUC               & 0.801 $\pm$ 0.036 & 0.820 & $+0.54$ \\
+    Log-loss          & 0.537 $\pm$ 0.042 & 0.512 & $-0.61$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{All three values lie within one SD of the \code{train/} mean}, far from the two SD that would need an
+explanation: the cross-validation estimate holds on new data, with no sign of overfitting or of a leak (for
+example through the neighbour feature). The deviations go in both directions (biomass slightly worse,
+infestation slightly better), as random variation does; a real problem, such as a cleaning rule that fails on new
+data, would push one number far out in the bad direction. The \code{test/} inspected trees have the same infested
+share (0.425), so the sampling correction of Section~\ref{sec:bayes} applies unchanged.
+
+\texttt{predict.py} ran unchanged on the \code{test/} district (3,666 trees) and gives almost the same plan as on
+\code{train/}: 199 trees felled (219), expected net saving CHF 11,504 (13,194), mean $p_\text{prior}$ 0.082 (0.0835,
+district share 0.085). \textbf{What the test cannot show:} the thickest measured felled \code{test/} tree is 47.0\,cm,
+inside the fitted range, so the extrapolated $V$ of the trees thicker than 47.7\,cm remains untested.

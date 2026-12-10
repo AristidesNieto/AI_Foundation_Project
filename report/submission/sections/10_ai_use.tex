@@ -1,0 +1,23 @@
+% Source: report/internal/section_10_ai_use_draft.md and the decision log in CLAUDE.md.
+\section{AI use}
+
+\textbf{Tools.} Claude Code (Anthropic, Claude Opus models), used by both of us in the terminal on the project
+repository. \todo{Caspar: add any other AI tool you used, e.g.\ in the first EDA notebook.}
+
+\textbf{What the AI did, what we did.} The AI wrote most of the code (cleaning, models, cross-validation,
+\code{predict.py}, figures) and first drafts of the report sections. We chose and decided: each cleaning rule from
+the evidence it showed us (e.g.\ height 0 $\to$ missing, the 5\,cm threshold, dropping a crew-level unit rule that was
+risky on new data), the models (power law + altitude instead of a random forest; logistic regression + neighbour
+share), fitting biomass only on measured trees, the $K$ rule, and reporting both the net saving and the loss of the
+plan. Before opening \code{test/} we reviewed the pipeline together, rejected the $\times 10$ alternative
+(Section~\ref{sec:limits}), froze the pipeline and ran \code{test/} ourselves.
+
+\textbf{How we checked it.} Every rule and model choice is backed by a number from \code{train/} and recorded with
+its reason in a decision log. We recomputed $p_\text{prior}$, $p$, \code{fell} and $V$ from \code{felling\_list.csv}
+with the handout formulas alone (exact match), ran \code{predict.py} twice and from a fresh copy of the repository
+(identical files), and the AI's own robustness tests found errors in earlier work (a sample share printed as 0.739,
+the crew-level rule), which we then decided on.
+
+\textbf{Our view.} \todo{Aristides and Caspar, in your own words. Draft: the AI made us much faster, above all in
+code and in checking every column; the risk is understanding less of what was written, which we addressed with the
+decision log, study material with self-tests and a joint walk-through of every task.}

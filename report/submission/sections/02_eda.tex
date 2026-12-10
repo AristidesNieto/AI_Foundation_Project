@@ -1,0 +1,53 @@
+% Budget: ~1 page. Sources: felled_sections_2_3_draft.md, inspected_district_sections_2_3_draft.md.
+% Handout: statistics and key plots of Task 1, step 1, for the CLEANED train/ data;
+% only plots that show a data problem or help choose a model.
+\section{Exploratory data analysis}
+
+The \code{train/} data hold three files: 540 \emph{felled} trees with measured biomass (Task~2),
+600 \emph{inspected} trees with a known infestation label (Task~3) and 3,667 \emph{district} trees to
+decide on. Of the inspected trees 255 are infested, so the \textbf{sample share is
+$255/600 = 0.425$}, five times the district share of 0.085. Of the district trees, 329 had a
+bore-dust check (dust found on 58, not found on 271); 3,338 were not checked.
+Table~\ref{tab:stats} gives the statistics after cleaning (Section~\ref{sec:cleaning}); no value is
+missing.
+
+\begin{table}[h]
+  \centering\small\zebra\setlength{\tabcolsep}{4.5pt}
+  \caption{Numeric columns of the cleaned \code{train/} data: mean (SD) and range (min--max).}
+  \label{tab:stats}
+  \begin{tabular}{@{}l cc cc cc@{}}
+    \toprule
+    \tablehead & \multicolumn{2}{c}{\textbf{felled} ($n=540$)} & \multicolumn{2}{c}{\textbf{inspected} ($n=600$)} & \multicolumn{2}{c}{\textbf{district} ($n=3{,}667$)} \\
+    \tablehead \textbf{Column} & mean (SD) & range & mean (SD) & range & mean (SD) & range \\
+    \midrule
+    \textbf{diameter (cm)}      & 29.3 (8.7)    & 12.5--\textbf{47.9} & 34.9 (13.9) & 13.1--79.2 & 32.4 (12.3) & 12.4--\textbf{79.7} \\
+    \textbf{height (m)}         & 25.4 (5.3)    & 12.5--41.8 & 27.6 (6.7)  & 13.5--46.8 & 26.6 (6.3)  & 12.6--51.8 \\
+    \textbf{altitude (m)}       & 1210 (142)    & 908--1451  & 1211 (157)  & 907--1451  & 1206 (148)  & 905--1451 \\
+    \textbf{spruce share (\%)}  & 74.4 (18.2)   & 35--100    & 72.7 (18.2) & 35--100    & 73.0 (18.3) & 35--100 \\
+    \textbf{water deficit (mm)} & 116.1 (21.1)  & 68--156    & 117.2 (20.2)& 67--156    & 115.1 (21.4)& 67--156 \\
+    \textbf{biomass (kg)}       & 472.7 (359.5) & 30--1672   & --          & --         & --          & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The three files cover the same 2.5\,$\times$\,2.5\,km square and the same site conditions, but
+\textbf{the district has larger trees than the felled sample} (up to 79.7\,cm against 47.9\,cm; 47.7\,cm among the felled trees with both sizes measured):
+Task~2 must extrapolate for these trees (Section~\ref{sec:timber}). Biomass is strongly
+right-skewed, which points to a model on logarithms.
+
+\textbf{Infested vs healthy} (Figure~\ref{fig:eda}). Infested trees form \textbf{spatial clusters}
+in the west--centre and the south-east, while the eastern quarter is mostly healthy; this is why
+Task~3 tests a neighbour feature on the coordinates. \textbf{Size is the clearest signal}: the
+share infested rises from 0.24 in the smallest diameter quartile to 0.61 in the largest. North
+slopes are rarely infested (0.13, against 0.41--0.55 for E, S, W), altitude has a weak effect, and
+spruce share and water deficit show none. Diameter and height correlate at 0.93, so their effects
+in Task~3 can only be read together.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{eda_inspected.pdf}
+  \caption{Inspected \code{train/} trees after cleaning. Left: position; right: tree and site
+  properties of healthy (H, $n=345$) and infested (I, $n=255$) trees, and the share infested per
+  aspect. Infested trees cluster in space and are larger; north slopes are rarely infested.}
+  \label{fig:eda}
+\end{figure}

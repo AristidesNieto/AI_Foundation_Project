@@ -21,6 +21,9 @@ Only `height_m` has empty cells (40 trees).
 |---|---|---|---|---|---|
 | diameter_cm | 29.3 | 8.7 | 12.5 | 28.8 | 47.9 |
 | height_m | 25.4 | 5.3 | 12.5 | 25.8 | 41.8 |
+| altitude_m | 1210.1 | 141.9 | 908 | 1219 | 1451 |
+| spruce_share (%) | 74.4 | 18.2 | 35 | 75 | 100 |
+| water_deficit_mm | 116.1 | 21.1 | 68 | 117 | 156 |
 | biomass_kg (observed, raw) | 472.7 | 359.5 | 30.4 | 373.7 | 1671.9 |
 
 Figure 1 shows the histograms of all numeric columns after cleaning. Diameter and height have one

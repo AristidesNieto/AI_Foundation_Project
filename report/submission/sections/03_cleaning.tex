@@ -1,0 +1,73 @@
+% Budget: ~0.9 page. Sources: both section 2/3 drafts.
+% Handout: each problem, its evidence in the raw data, how the pipeline handles it.
+% Ends with the Task 1 discussion (2-3 sentences).
+\section{Data problems and cleaning}
+\label{sec:cleaning}
+
+We checked every column of the three raw files for impossible values, placeholders, missing
+values, mixed units, inconsistent categories, bad coordinates and duplicates. Table~\ref{tab:problems}
+lists what we found. Every repair is a general rule in the cleaning code, applied unchanged to
+\code{test/} and to new files; no row is fixed by hand.
+
+\begin{table}[!ht]
+  \centering\small\zebra
+  \caption{Data problems in \code{train/}. Counts: felled / inspected / district.}
+  \label{tab:problems}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.3cm}@{}}
+    \toprule
+    \tablehead \textbf{Problem} & \textbf{Evidence in the raw data} & \textbf{Repair} \\
+    \midrule
+    \textbf{Diameters in mm}
+      & All diameters of crew B (136 / 141 / 924) are above 100 ``cm'' (124--784); biomass against
+        diameter forms two clouds (Figure~\ref{fig:raw}). Also single rows of other crews (0 / 1 / 9, 174--589).
+      & Diameter $>100$: divide by 10 \\
+    \textbf{Heights in dm}
+      & 0 / 1 / 10 heights of 179--373\,m; after $\div 10$ the height/diameter ratio lies in the felled range
+      & Height $>60$: divide by 10 \\
+    \textbf{Height 0}
+      & Placeholder: 18 / 22 / 114 trees, spread over all crews
+      & Missing, then estimated \\
+    \textbf{Empty heights}
+      & 40 / 71 / 375 trees, all crews
+      & Estimated \\
+    \textbf{Impossible values}
+      & Diameters 1.6--3.8\,cm (1 / 1 / 2), e.g.\ 1.6\,cm on a 15\,m tree of 85.7\,kg (fits $\approx$16\,cm);
+        heights 1.7--4.0\,m on trees of 18--66\,cm (0 / 0 / 9)
+      & Outside 5--100\,cm or 5--60\,m: missing, then estimated ($\times 10$ checked, Section~\ref{sec:limits}) \\
+    \textbf{Aspect spellings}
+      & South written as \code{S}, \code{South}, \code{s\textvisiblespace} and \code{SÜD} in all three files
+      & Trim, upper-case, map to N/E/S/W \\
+    \textbf{Empty \code{bore\_dust}}
+      & 3,338 of 3,667 district trees
+      & Kept as ``not checked'' (keeps $p_\text{prior}$, Section~\ref{sec:bayes}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Estimating missing sizes.} Biomass follows a power law (Section~\ref{sec:timber}), so we
+estimate on logarithms. For felled trees, a missing height or diameter is predicted from the other
+size \emph{and} the biomass ($R^2$ 0.90 for height, 0.97 for diameter; 58 heights, 1 diameter).
+Inspected and district trees have no biomass, so we use the other size alone ($R^2$ 0.87, fitted on
+all 4,154 \code{train/} trees with both sizes; 93 + 498 heights, 1 + 2 diameters). If both sizes are
+missing, the \code{train/} medians are used. All estimators are fitted on \code{train/} only and saved,
+so new files are treated the same way.
+
+\textbf{Checked, no problem found:} no duplicate \code{tree\_id} or row; \code{crew} always A--D and
+\code{survey\_batch} 1--4; all coordinates in one square, and each tree's altitude, spruce share and
+water deficit agree with its 10 nearest neighbours (no crew or batch with shifted coordinates);
+after cleaning, the height--diameter residuals have the same mean for every crew and batch, so no
+unit problem is left. As a \textbf{safety net}, a value still missing in a new file (e.g.\ an unknown
+aspect spelling) gets the \code{train/} median or mode, so every cell of the felling list has a value.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{raw_units_felled.pdf}
+  \caption{Raw felled trees: biomass against diameter as recorded. Crew B (orange) forms a second
+  cloud about ten times to the right: its diameters are in mm. Dashed: the 100\,cm threshold of the rule.}
+  \label{fig:raw}
+\end{figure}
+
+\paragraph{Discussion.} \todo{Joint Task 1 discussion, in our own words. Draft from Aristides:
+the most important finding was a unit problem that affected one crew completely, visible only
+when comparing biomass with diameter. Least sure: the estimated sizes (log models on about 480
+felled trees / one size alone for district trees).}

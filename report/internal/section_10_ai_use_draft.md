@@ -23,7 +23,8 @@ him. The submitted version can be shortened to a short paragraph plus the table.
 | Task 5 (A16–A21) | `decide.py`, notebook 05, figures, report draft | Aristides: K rule, reporting both net saving and loss of the plan, reading of the results |
 | `predict.py` (J4) | Script and checks | Aristides: never drop rows, stop on missing values |
 | Cleaning rule change (2026-12-03) | Found the weakness in a robustness test | Aristides: decided to drop the crew-level rule |
-| Report | Drafts of all sections in `report/internal/` | Both: rewrite the discussions of sections 3–7 in our own words, cut to 8 pages |
+| Freeze and `test/` (J5, J6, 2026-12-10) | `evaluate.py` (10 × 5-fold CV), pipeline review, simulation of the × 10 alternative | Aristides and Caspar: reviewed the pipeline together, rejected × 10, froze the pipeline, ran `test/` themselves |
+| Report | Drafts of all sections in `report/internal/` | Both: rewrite the discussions of sections 3–7 in our own words, cut to 12 pages |
 
 ## How we checked the AI's work
 

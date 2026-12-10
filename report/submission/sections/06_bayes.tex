@@ -1,0 +1,75 @@
+% Budget: ~1 page. Source: section_6_bayes_draft.md.
+\section{Correcting the probabilities}
+\label{sec:bayes}
+
+\textbf{Step 1: from the sample to the district.} The forester kept every infested tree found but only a
+random share of the healthy ones, so $p_\text{model}$ carries the sample share $s = 0.425$ as its prior,
+while the aerial survey gives the district share $d = 0.085$. Within each group the trees were chosen at
+random, so the likelihood of the features is the same in sample and district; only the prior changes. We
+divide out the old prior and multiply in the new one:
+\[
+  a = \frac{p_\text{model}}{s}\,d, \qquad b = \frac{1-p_\text{model}}{1-s}\,(1-d), \qquad
+  p_\text{prior} = \frac{a}{a+b}.
+\]
+The handout example (0.60 $\to$ 0.20) is reproduced exactly. On the district trees the mean drops from
+0.328 to \textbf{0.0835, almost exactly the district share} 0.085, which only happens if $p_\text{model}$ is
+calibrated: an independent check of Section~\ref{sec:infestation}.
+
+\textbf{$p_\text{model} = 0$ or 1.} Then $a$ or $b$ is 0, so $p_\text{prior}$ stays 0 or 1 whatever the
+district share, and step~2 keeps it there whatever the bore dust shows: the rule would act as if it were
+certain. Our logistic regression cannot output exactly 0 or 1 (district range 0.013--0.947), so nothing is
+clipped. kNN alone could (all $k$ neighbours healthy gives 0), one more reason for the chosen model.
+
+\textbf{Step 2: the bore-dust check.} $p_\text{prior}$ is the prior, the likelihoods come from the facts file:
+Pr(dust\,|\,infested) $= 0.67$ (sensitivity), Pr(dust\,|\,healthy) $= 1 - 0.88 = 0.12$. Trees without a check keep
+$p = p_\text{prior}$.
+\[
+  p_\text{found} = \frac{0.67\,p_\text{prior}}{0.67\,p_\text{prior} + 0.12\,(1-p_\text{prior})}, \qquad
+  p_\text{no dust} = \frac{0.33\,p_\text{prior}}{0.33\,p_\text{prior} + 0.88\,(1-p_\text{prior})}.
+\]
+On the 58 trees with dust found the mean rises from 0.135 to 0.392; on the 271 without dust it falls from
+0.085 to 0.036. A result ``found'' moves $p$ more, because dust is rarely found on a healthy tree (12\,\%) but
+missed on a third of the infested ones.
+
+\textbf{Tree diagram} (Figure~\ref{fig:tree}) for T429946, first on the check list (Section~\ref{sec:decision}):
+the most valuable district tree ($V$ = CHF 1,146), not yet checked, with $p = 0.115$, just above its break-even
+probability of 0.113. Pr(found) $= 0.0771 + 0.1062 = 0.183$. Then Pr(infested\,|\,found) $= 0.0771/0.183 =
+\mathbf{0.421}$ $\to$ fell, and Pr(infested\,|\,no dust) $= 0.0380/0.817 = \mathbf{0.047}$ $\to$ leave. Either
+result decides the tree clearly, which is why this check is worth the most.
+
+\begin{figure}[h]
+  \centering\small
+  \begin{tikzpicture}[x=1cm, y=1cm, every node/.style={font=\small},
+      arr/.style={-{Latex[length=1.8mm]}}, lab/.style={midway, fill=white, inner sep=1.5pt}]
+    \node[draw, rounded corners, align=center] (r) at (0, 0) {T429946\\$p = 0.115$};
+    \node (i) at (3.6, 1.05) {infested};
+    \node (h) at (3.6, -1.05) {healthy};
+    \node[anchor=west] (if) at (6.4, 1.55)  {dust found: \ $0.115 \times 0.67 = \mathbf{0.0771}$};
+    \node[anchor=west] (in) at (6.4, 0.55)  {no dust: \ \ \ \ $0.115 \times 0.33 = 0.0380$};
+    \node[anchor=west] (hf) at (6.4, -0.55) {dust found: \ $0.885 \times 0.12 = \mathbf{0.1062}$};
+    \node[anchor=west] (hn) at (6.4, -1.55) {no dust: \ \ \ \ $0.885 \times 0.88 = 0.7787$};
+    \draw[arr] (r) -- (i) node[lab] {0.115};
+    \draw[arr] (r) -- (h) node[lab] {0.885};
+    \draw[arr] (i) -- (if.west) node[lab] {0.67};
+    \draw[arr] (i) -- (in.west) node[lab] {0.33};
+    \draw[arr] (h) -- (hf.west) node[lab] {0.12};
+    \draw[arr] (h) -- (hn.west) node[lab] {0.88};
+  \end{tikzpicture}
+  \caption{Tree diagram of a bore-dust check for tree T429946: hidden state, then observation, with the
+  probability on every branch and the joint probability of every path. Bayes' rule reads it from right to left.}
+  \label{fig:tree}
+\end{figure}
+
+\textbf{Does bore dust depend only on infestation?} Step~2 assumes the same sensitivity and specificity for every
+tree. This is doubtful. \emph{Weather}: rain washes dust away, so after wet days it is missed more often.
+\emph{Crew}: the crews already differ in how they measure (Section~\ref{sec:cleaning}) and may differ in how carefully
+they look. \emph{Bark and age}: thick bark of old trees hides dust, so sensitivity may be lowest for the large,
+valuable trees on the check list; other insects can leave similar dust (lower specificity). \emph{Timing}: a fresh
+attack may not show dust yet. Where sensitivity is lower, $p$ after ``no dust'' is too low and infested trees may
+stay standing. Our data cannot test this, as no tree has both a bore-dust result and a known label.
+
+\paragraph{Discussion.} \todo{Caspar: check / rewrite in your own words.} A model trained on a selected sample cannot
+be used as it is: without step~1 every district tree would look about four times more risky (mean 0.328 instead of
+0.0835). The match of the mean $p_\text{prior}$ with the district share gave us confidence in the calibration of
+Section~\ref{sec:infestation}. We are least sure about the bore-dust likelihoods: they are the same for every tree,
+although weather, crew and bark likely change them, and our data cannot check this.
