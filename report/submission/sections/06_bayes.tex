@@ -68,8 +68,9 @@ valuable trees on the check list; other insects can leave similar dust (lower sp
 attack may not show dust yet. Where sensitivity is lower, $p$ after ``no dust'' is too low and infested trees may
 stay standing. Our data cannot test this, as no tree has both a bore-dust result and a known label.
 
-\paragraph{Discussion.} \todo{Caspar: check / rewrite in your own words.} A model trained on a selected sample cannot
-be used as it is: without step~1 every district tree would look about four times more risky (mean 0.328 instead of
-0.0835). The match of the mean $p_\text{prior}$ with the district share gave us confidence in the calibration of
-Section~\ref{sec:infestation}. We are least sure about the bore-dust likelihoods: they are the same for every tree,
-although weather, crew and bark likely change them, and our data cannot check this.
+\paragraph{Discussion.} A model trained on a non-random sample (42.5\,\% infested) overstates the risk in the
+district (8.5\,\%): rescaling the odds to the district share replaces the base rate while keeping what the model
+learned from each tree's properties, and the bore-dust result then updates this prior with Bayes' rule. This only
+works if the inspected trees were selected by infestation alone, not by size or location. We are least sure about
+the district share of 8.5\,\% itself: we do not know how the office estimated it, and every $p_\text{prior}$, $p$ and
+felling decision depends on it; if it were twice as high, 335 trees instead of 219 would be felled.

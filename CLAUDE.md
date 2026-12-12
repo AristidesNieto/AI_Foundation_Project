@@ -936,6 +936,13 @@ reversed, add a new entry that references the old one):
 - **Why:** Personal discussion required (C19); written after the Task 4 walk-through.
 - **Affects:** `report/internal/section_6_bayes_draft.md`, step C19
 
+### 2026-12-12 · Submission: Caspar's discussions and AI tools in the LaTeX report
+- **Who:** Caspar (content), edits by Claude
+- **Status:** DECIDED (section 3 still needs Aristides' part; PDF not yet rebuilt: no `tectonic` on Caspar's machine)
+- **What:** Discussions of sections 5 and 6 replaced by Caspar's own (C16, C19); section 3 gets Caspar's Task 1 discussion with a TODO for Aristides' part; section 10: Caspar used only Claude Code (no other AI tool). Surname added; Caspar's part of "Our view" added. **Open for Aristides:** (1) red TODOs in sections 3 (his part of the Task 1 discussion), 4 and 7 (his discussions) and 10 ("Our view", his part); (2) remove the "FIRST DRAFT" line in `main.tex`; (3) rebuild with `tectonic main.tex`, check ≤ 12 pages and no red text; (4) zip check (section 4b) and Moodle upload.
+- **Why:** Report hand-in 2026-12-12 (J7).
+- **Affects:** `report/submission/sections/03_cleaning.tex`, `05_infestation.tex`, `06_bayes.tex`, `10_ai_use.tex`, step J7
+
 ## 9. GitHub workflow guide (read this if you are new to git)
 
 Repository: `https://github.com/AristidesNieto/AI_Foundation_Project`
