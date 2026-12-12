@@ -985,6 +985,13 @@ reversed, add a new entry that references the old one):
 - **Why:** Hand-in 2026-12-12 (J7).
 - **Affects:** `report/submission/main.tex`, `report/submission/sections/10_ai_use.tex`, `report/submission/main.pdf`
 
+### 2026-12-12 · Final review before hand-in; submission zip built and checked
+- **Who:** Aristides (request), review by Claude
+- **Status:** DECIDED
+- **What:** (1) Handout PDF and `docs/handout.md` compared: same content. (2) Code against the handout formulas (Bayes steps a–c and step 2, felling rule with K, check value): correct; no `class_weight`, seeds fixed, every parameter read from `facts.yaml`. (3) `predict.py` on `train/` and `test/`, twice each: byte-identical; every column recomputed from the CSV with the handout formulas alone (V, p_prior with sample share 255/600, p, fell, check list): all match; no empty cell, numbers unrounded. (4) Every number quoted in the report recomputed from `train/`: all match except one wording error, fixed: the Task 2 discussion said "425 thicker" trees; 425 lie outside the felled range, 422 because they are thicker (3 are thinner than 12.5 cm). (5) PDF: 11 A4 pages (limit 12), no red text or TODO, all 6 figures and 7 tables captioned; only maths sub/superscripts are below 10 pt. (6) Zip `~/Desktop/AIFo_Miniproject_Nieto_Wolthekker.zip` (3.6 MB): flat root with the tracked files of `code/` (no `.venv`, caches or output CSVs), `report.pdf` and a short `README.md` (also added as `code/README.md`). Section 4b check done: unzipped next to copies of `test/` and `facts.yaml`, `uv run predict.py ../test/district_trees.csv ../facts.yaml` built a fresh environment from `uv.lock` and wrote files byte-identical to the repository run; `fit_models.py ../train` in the unzipped copy refits the same models (max difference 1.3e-15, same felling and check lists); 13 injected data problems handled without error or empty cell.
+- **Why:** Last check before the Moodle upload (J7).
+- **Affects:** `report/submission/sections/04_timber_value.tex`, `report/submission/main.pdf`, `report/internal/section_4_biomass_draft.md`, `code/README.md`
+
 ## 9. GitHub workflow guide (read this if you are new to git)
 
 Repository: `https://github.com/AristidesNieto/AI_Foundation_Project`

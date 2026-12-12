@@ -101,5 +101,7 @@ matches how the data really behave, and how to check this: the residuals showed 
 stem-volume formula (d²h), so the power law on logarithms was the right choice. For the same reason, a model that
 only memorises what it has seen, like the random forest, fails for trees larger than any felled tree. We are least
 sure about these large trees: their value is still an estimate that we cannot check, because no felled tree is
-thicker than 47.7 cm, so for the 425 thicker district trees, which hold almost 40 % of the timber value, the power
+thicker than 47.7 cm, so for the 422 thicker district trees, which hold almost 40 % of the timber value, the power
 law is an extrapolation.
+
+(Corrected 2026-12-12 in the final review: 425 trees lie outside the felled range, 422 of them because they are thicker than 47.7 cm and 3 because they are thinner than 12.5 cm; the discussion speaks of the thicker trees, so 422. Both groups hold 38.7 % of V.)
