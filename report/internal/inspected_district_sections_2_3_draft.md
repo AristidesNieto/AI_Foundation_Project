@@ -137,3 +137,13 @@ of other crews above the red line (100) are also in mm.*
 **Safety net for new files.** An unknown spelling of a category becomes missing. After estimation, any value
 still missing in `aspect` or a site column is replaced by the train mode or median (`fill_site`). This never
 fires on `train/`, but it guarantees a value in every cell of `felling_list.csv`.
+
+### Discussion of Task 1 (Caspar, step J3)
+
+The raw files had three kinds of problems: missing values (empty heights and the placeholder 0),
+inconsistent labels (aspect and bore-dust spellings) and values that are too large or too small,
+mostly diameters in mm and heights in dm. We fixed them with general rules (÷ 10 for wrong units,
+impossible values set to missing and estimated from the tree's other size), so the same script works
+on new files with the same kinds of problems. The choice we are least sure of is mapping the bore-dust
+label "none" to "not found": it could also mean "not checked", and `train/` never contains this label,
+so our data cannot tell which is right.

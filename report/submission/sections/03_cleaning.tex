@@ -67,7 +67,9 @@ aspect spelling) gets the \code{train/} median or mode, so every cell of the fel
   \label{fig:raw}
 \end{figure}
 
-\paragraph{Discussion.} \todo{Joint Task 1 discussion, in our own words. Draft from Aristides:
-the most important finding was a unit problem that affected one crew completely, visible only
-when comparing biomass with diameter. Least sure: the estimated sizes (log models on about 480
-felled trees / one size alone for district trees).}
+\paragraph{Discussion.} \todo{Aristides: add your part.} The raw files had three kinds of problems: missing
+values (empty heights, the placeholder 0), inconsistent labels (aspect and bore-dust spellings) and values that are
+too large or too small, above all diameters in mm and heights in dm. We fixed them with general rules ($\div\,10$ for
+wrong units, impossible values set to missing and estimated from the tree's other size), so the same script works
+on new files with the same kinds of problems. We are least sure about mapping the bore-dust label ``none'' to
+``not found'': it could also mean ``not checked'', and \code{train/} never contains it.
