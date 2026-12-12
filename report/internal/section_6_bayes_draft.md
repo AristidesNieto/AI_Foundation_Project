@@ -118,3 +118,14 @@ the prior correction every district tree would look about four times more risky 
 mean `p_prior` and the district share gave us confidence in the calibration of Task 3. We are least
 sure about the bore-dust likelihoods: they are treated as fixed for every tree, although weather,
 crew and bark likely change them, and our data cannot check this.
+
+### Discussion of Task 4 (Caspar, step C19)
+
+In Task 4 we learned that a model trained on a non-random sample (42.5 % infested) overstates the
+risk in the district (8.5 %); converting p_model to odds and rescaling them to the district share
+replaces the base rate while keeping what the model learned from each tree's properties, and the
+bore-dust result then updates this prior with Bayes' rule. This only works if the inspected trees
+were selected by infestation alone, not by size or location. The choice we are least sure of is the
+district share of 8.5 % from `facts.yaml`: we do not know how the office estimated it, and every
+p_prior, p and felling decision depends on it; if it were twice as high, 335 trees instead of 219
+would be felled.

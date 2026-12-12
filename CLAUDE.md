@@ -182,7 +182,8 @@ Owner = who does the work. Both review the other's steps (step J1).
   → **Done:** Aristides → Caspar (2026-11-24): cleaning moved from the notebook into the package, missed unit problems fixed, `interpolate()` replaced, `bore_dust` kept as NaN, sample share corrected; review notes at the top of `clean_inspected.py` / `clean_district.py` and in notebook 01 Caspar.
 - [x] **J2** Integrate: one function that cleans all three files and returns the felling-list columns; confirm no missing values remain. Done 2026-11-30: `bark/prepare.py` (`prepare_felled`, `prepare_inspected`, `prepare_district`, `check_complete`) + `fit_models.py`.
   → **Done:** `bark/prepare.py`: `prepare_felled/inspected/district` = clean + estimate + `fill_site()` safety net + `check_complete()`. Cleaned data are not saved as CSV; every task starts from these functions. `fit_models.py` refits all saved models from `train/`. A full audit of every column found no other problem (no duplicates, coordinates and site columns OK). Why: log 2026-11-30 "Task 1 audit…", "J2: prepare.py…", "fit_models.py…".
-- [ ] **J3** Each member writes their own 2–3 sentence Task 1 discussion. Moved to report assembly (J7); Aristides' draft is already in `report/internal/felled_sections_2_3_draft.md`.
+- [x] **J3** Each member writes their own 2–3 sentence Task 1 discussion. Moved to report assembly (J7); Aristides' draft is already in `report/internal/felled_sections_2_3_draft.md`.
+  → **Done:** Caspar's discussion at the end of `report/internal/inspected_district_sections_2_3_draft.md` (2026-12-12). Least-sure choice: bore-dust "none" → "not found" (never seen in `train/`).
 
 ### Status
 
@@ -251,7 +252,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
   → **Done:** All three models within ±0.1 in every bin. Chosen model within 0.03 in 4 bins, top bin 0.07 too low (54 trees). kNN slightly too high at 0.2–0.6. No adjustment. Figure `infestation_calibration.png`.
 - [x] **C15** Choose the model, fit on all `train/` inspected trees, save `models/infestation_model.joblib` (with sample share and neighbour data), write `predict_p_model()`.
   → **Done:** Logistic regression + kNN share (k = 15), fitted by `fit_models.py` on 600 trees; bundle = model (neighbour coordinates + labels inside `KNNShare`) + `sample_share` 0.425 + `n_trees`. `predict_p_model(df, bundle)`. District p_model 0.013–0.947, mean 0.33; never 0 or 1.
-- [ ] **C16** Report section 5 + 2–3 sentence discussion. Draft (without discussion): `report/internal/section_5_infestation_draft.md` (2026-12-01). Open: Caspar's discussion after the walk-through.
+- [ ] **C16** Report section 5 + 2–3 sentence discussion. Draft (without discussion): `report/internal/section_5_infestation_draft.md` (2026-12-01). Caspar's discussion written 2026-12-12 (end of the file).
 
 **Caspar — Task 4, Bayes correction** (module `bark/bayes.py`)
 - [x] **C17** `compute_p_prior()` (Step 1). Answer the handout question: what happens at `p_model` = 0 or 1, and can our model output that?
@@ -259,7 +260,7 @@ Fitted models are saved in `code/models/` via `models_io.py`; `predict.py` only 
 - [x] **C18** `compute_p()` (Step 2) with sensitivity and specificity from `facts.yaml`; trees without a check keep `p_prior`.
   → **Done:** `compute_p()` + `bayes_dust()` (one result type, reused for the C19 tree diagram). 58 "found": mean 0.135 → 0.392; 271 "not found": 0.085 → 0.036; 3338 unchecked keep p_prior. Unknown labels raise.
 - [ ] **C19** Tree diagram with numbers for one tree of the check list (needs A19); discussion whether bore dust depends only on infestation (weather, crew, old bark). Report section 6 + discussion.
-  → **Diagram done** (Claude with Aristides): `figures/bayes_tree_diagram.png`, notebook 05. Tree T429946 (first of the check list, the most valuable district tree, V CHF 1,146): p = p_prior 0.115, break-even 0.113 (felled now, just above). Joint: 0.0771 / 0.0380 / 0.1062 / 0.7787; Pr(found) 0.183; Pr(inf | found) 0.421 → fell; Pr(inf | no dust) 0.047 → leave. Report section 6 drafted: `report/internal/section_6_bayes_draft.md` (steps 1–2, 0/1 question, tables, tree diagram, bore-dust assumption: weather, crew, bark/age, timing). Open: Caspar's discussion (draft in the file).
+  → **Diagram done** (Claude with Aristides): `figures/bayes_tree_diagram.png`, notebook 05. Tree T429946 (first of the check list, the most valuable district tree, V CHF 1,146): p = p_prior 0.115, break-even 0.113 (felled now, just above). Joint: 0.0771 / 0.0380 / 0.1062 / 0.7787; Pr(found) 0.183; Pr(inf | found) 0.421 → fell; Pr(inf | no dust) 0.047 → leave. Report section 6 drafted: `report/internal/section_6_bayes_draft.md` (steps 1–2, 0/1 question, tables, tree diagram, bore-dust assumption: weather, crew, bark/age, timing). Caspar's discussion written 2026-12-12 (end of the file).
 
 **Aristides — Task 5, decisions and field checks** (notebook `05_decision_aristides.ipynb`, module `bark/decide.py`)
 - [x] **A16** Felling rule p × (L × V + S) > F, at most K trees (if more qualify: keep the K with the largest expected net saving — handout line 135, decided 2026-12-02). Number felled; expected net saving.
@@ -913,6 +914,27 @@ reversed, add a new entry that references the old one):
 - **What:** `study/` holds the interactive study guide for the oral: `guia_estudio_es.html` (Spanish, for Aristides) and `studiegids_nl.html` (Dutch translation, for Caspar). Each is one self-contained HTML file (data, figures and scripts inlined; open it in a browser). Model oral answers stay in English. Not part of the hand-in zip (only `code/` and the PDF are submitted).
 - **Why:** Both members must explain the whole pipeline in the oral; the guide walks through every task with the `train/` numbers, interactive labs and 92 practice questions.
 - **Affects:** `study/`
+
+### 2026-12-12 · J3: Caspar's Task 1 discussion; "none" bore-dust label questioned
+- **Who:** Caspar (content), English wording with Claude
+- **Status:** DECIDED (discussion) / PROPOSED (question to settle with Aristides, no code change: pipeline frozen)
+- **What:** Caspar's Task 1 discussion added to `report/internal/inspected_district_sections_2_3_draft.md` (first written 2026-12-10, lost in a merge, re-added). He questions mapping `bore_dust` "none" to "not found" in `clean_district.py`: it could mean "not checked"; `train/` never contains it.
+- **Why:** Personal discussion required (J3).
+- **Affects:** `report/internal/inspected_district_sections_2_3_draft.md`, step J3
+
+### 2026-12-12 · C16: Caspar's Task 3 discussion
+- **Who:** Caspar (content), English wording with Claude
+- **Status:** DECIDED
+- **What:** Caspar's own Task 3 discussion added at the end of `report/internal/section_5_infestation_draft.md`. Least-sure choice: the neighbour feature for district trees far from any inspected tree. Still to copy into the submission (section 5).
+- **Why:** Personal discussion required for each task (C16); written after the Task 3 walk-through.
+- **Affects:** `report/internal/section_5_infestation_draft.md`, step C16
+
+### 2026-12-12 · C19: Caspar's Task 4 discussion
+- **Who:** Caspar (content), English wording with Claude
+- **Status:** DECIDED
+- **What:** Caspar's own Task 4 discussion added at the end of `report/internal/section_6_bayes_draft.md`. Least-sure choice: the district share 0.085 from `facts.yaml` (origin unknown; × 2 → 335 instead of 219 felled). Still to copy into the submission (section 6).
+- **Why:** Personal discussion required (C19); written after the Task 4 walk-through.
+- **Affects:** `report/internal/section_6_bayes_draft.md`, step C19
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 

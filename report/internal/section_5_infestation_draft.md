@@ -105,3 +105,13 @@ neighbours was the strongest feature (odds ratio 3.07 per SD) and lowered the lo
 0.532, while aspect W and altitude lost their effect once location was in the model. We are least sure
 about the neighbour feature for district trees far from all 600 inspected trees, and about the top bin,
 where the model is 0.07 too low.
+
+### Discussion of Task 3 (Caspar, step C16)
+
+In Task 3 we learned that whether a tree is infested depends both on the tree itself (larger trees
+and non-north slopes are riskier) and on its neighbours: the share of infested trees among the 15
+nearest inspected trees was the strongest single signal, and combining it with logistic regression
+gave the best model (log-loss 0.532, AUC 0.801). Because Tasks 4 and 5 use the probability values
+themselves, we chose the model by log-loss and checked its calibration, not only its AUC. The choice
+we are least sure of is the neighbour feature for district trees far from any inspected tree: their
+"15 nearest neighbours" may not be near at all, so the feature then says little about the tree.
