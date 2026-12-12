@@ -43,3 +43,14 @@ The AI made us much faster, especially in code and in checking every column. The
 team understands less of what was written. We addressed it with the decision log, a study guide
 with self-test questions, and the agreement that both members walk through every task before the
 oral. *(Aristides and Caspar: rewrite this paragraph in your own words.)*
+
+
+## As submitted (2026-12-12)
+
+- "What the AI did": added that the AI helped with the structure of the report and its LaTeX typesetting
+  (the sentence "first drafts of the report sections" stays).
+- "Our view" rewritten as a joint paragraph (Aristides' decision; replaces Caspar's version, Caspar to agree):
+  the AI was a tool to write code and text faster, the choices were ours; every rule and model chosen from the
+  evidence in `train/`; AI suggestions rejected or changed when the data did not support them (crew-level unit
+  rule; least-sure choice of Task 1, "none" → estimated sizes); risk = understanding less, addressed by going
+  through every task together. Internal tools (decision log, study guide) are no longer named in the report.

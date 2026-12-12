@@ -45,10 +45,12 @@ $S$ = CHF 190 against $F$ = CHF 85 makes felling pay already at $p \approx 0.2$-
 
 \textbf{What-if} (Table~\ref{tab:whatif}; one number changed, $p_\text{model}$ and $V$ not refitted).
 \emph{District share $\times 2$}: every $p$ rises, 516 trees qualify and \textbf{$K$ binds}; 181 trees with a positive
-net saving (at most CHF 25.40) stay standing. The net saving rises 2.5-fold, but this is not good news: the loss of
+net saving (at most CHF 25.40) stay standing. The 116 trees that join were just below their break-even line
+(base $p$ median 0.245, now 0.42; median $V$ CHF 213), e.g.\ T579166, third on the check list. The net saving rises 2.5-fold, but this is not good news: the loss of
 the plan rises by CHF 47,600. The district is worse off, and the office should look for more felling capacity.
 \emph{Felling cost $\times 1.5$}: every break-even probability rises by half, 112 trees leave the list and none join;
-the net saving halves. The loss without felling is unchanged, because $F$ does not enter it.
+the net saving halves. The trees that leave are the cheaper and less certain ones of the list ($p$ 0.12--0.52, median
+$V$ CHF 254 against 427 for the 107 that stay), among them T429946, the first tree of the check list. The loss without felling is unchanged, because $F$ does not enter it.
 
 \begin{table}[h]
   \centering\small\zebra
@@ -89,9 +91,10 @@ clusters (Figure~\ref{fig:decision}, right).
   \label{fig:decision}
 \end{figure}
 
-\paragraph{Discussion.} \todo{Aristides: check / rewrite in your own words.} The decision depends on $p$ and $V$
-together, not on a ranking: the same $p$ means ``fell'' for a valuable tree and ``leave'' for a cheap one, and the
-damage to neighbours $S$ sets most break-even probabilities. Most of the expected loss comes from infested trees we
-cannot identify, so in the base case the bore-dust checks at the break-even line are worth more than extra felling
-capacity. We are least sure about the large trees: their $V$ is extrapolated (Section~\ref{sec:timber}), and they
-dominate both lists.
+\paragraph{Discussion.} We learned that the main problem is not the capacity to fell (only 219 of the possible
+335 trees are felled) but knowing which trees are infested: three quarters of the expected loss come from infested
+trees we cannot identify, which is why the bore-dust checks matter. We also learned that the right decision depends
+on $p$ and $V$ together, not on $p$ alone. We are least sure about the large trees: their $V$ is extrapolated
+(Section~\ref{sec:timber}) or their size estimated (Section~\ref{sec:cleaning}), and exactly these trees dominate
+both lists, 137 of the 219 trees to fell and 32 of the 60 to check, so our decisions rest largely on values we had
+to estimate.

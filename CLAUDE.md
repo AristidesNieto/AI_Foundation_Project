@@ -915,6 +915,13 @@ reversed, add a new entry that references the old one):
 - **Why:** Both members must explain the whole pipeline in the oral; the guide walks through every task with the `train/` numbers, interactive labs and 92 practice questions.
 - **Affects:** `study/`
 
+### 2026-12-10 · Report: gaps against the handout closed (sections 2, 5, 7)
+- **Who:** Aristides (decision), edits by Claude
+- **Status:** DECIDED (report text only; no code or model change, pipeline stays frozen)
+- **What:** Checked the submission against the handout and added the missing items. (1) Section 2, Table 1: median added (handout Task 1 statistics list) and a caption note that after cleaning no value is missing; category counts after cleaning in the text (aspect E/N/S/W felled 190/50/195/105, inspected 198/39/217/146, district 1,316/356/1,295/700; crews A–D and batches 1–4 balanced). (2) Section 5, Table 4: confusion matrix TN/FP/FN/TP at 0.5 (baseline 345/0/255/0, logistic 257/88/140/115, kNN 237/108/69/186, chosen 273/72/81/174), recomputed with `bark.infestation` (identical to notebook 03). (3) Section 7: which trees join or leave in the what-ifs (share × 2: 116 trees just below their break-even line, base median p 0.245 → 0.417, median V CHF 213, e.g. T579166; F × 1.5: the 112 cheaper, less certain trees of the list, p 0.12–0.52, median V 254 against 427 for the 107 that stay, among them T429946). Report still 11 pages, no overfull line; Table 1 set in footnotesize (10 pt, the handout minimum).
+- **Why:** The handout names these items explicitly (statistics, category counts, confusion matrix, "which trees join or leave"); the examiners prepare the oral with the PDF.
+- **Affects:** `report/submission/sections/02_eda.tex`, `05_infestation.tex`, `07_decision.tex`, `main.pdf`
+
 ### 2026-12-12 · J3: Caspar's Task 1 discussion; "none" bore-dust label questioned
 - **Who:** Caspar (content), English wording with Claude
 - **Status:** DECIDED (discussion) / PROPOSED (question to settle with Aristides, no code change: pipeline frozen)
@@ -942,6 +949,41 @@ reversed, add a new entry that references the old one):
 - **What:** Discussions of sections 5 and 6 replaced by Caspar's own (C16, C19); section 3 gets Caspar's Task 1 discussion with a TODO for Aristides' part; section 10: Caspar used only Claude Code (no other AI tool). Surname added; Caspar's part of "Our view" added. **Open for Aristides:** (1) red TODOs in sections 3 (his part of the Task 1 discussion), 4 and 7 (his discussions) and 10 ("Our view", his part); (2) remove the "FIRST DRAFT" line in `main.tex`; (3) rebuild with `tectonic main.tex`, check ≤ 12 pages and no red text; (4) zip check (section 4b) and Moodle upload.
 - **Why:** Report hand-in 2026-12-12 (J7).
 - **Affects:** `report/submission/sections/03_cleaning.tex`, `05_infestation.tex`, `06_bayes.tex`, `10_ai_use.tex`, step J7
+
+### 2026-12-12 · Task 1 discussion: Aristides' part; least-sure choice changed to the estimated sizes
+- **Who:** Aristides (decision), wording with Claude; Caspar to be informed (his sentence replaced)
+- **Status:** DECIDED
+- **What:** Submission section 3 discussion: Aristides' part added (the two clouds of biomass against diameter point to a unit error, not wrong trees). Least-sure choice changed from bore-dust "none" (never occurs in `train/` or `test/`, no effect on any result) to the estimated sizes: heights are missing mainly for the largest trees (24 % in the top diameter quartile, about 10 % below), and 67 of the 219 felled and 14 of the 60 check-list trees rely on an estimated size. "Bore-dust spellings" removed from the problem list (contradicted Table 2). Numbers recorded in `report/internal/inspected_district_sections_2_3_draft.md`; Caspar's original text kept there. Report still 11 pages.
+- **Why:** The least-sure choice should be a real decision that changes results; this one does and preempts the oral question why estimated trees are overrepresented on the lists. Wording made explicit (same day): the doubt is the accuracy of the estimates (typically off by about 9 %, about 2 m for the largest trees, 5-fold CV), not the decision to estimate (the handout requires a value in every cell).
+- **Affects:** `report/submission/sections/03_cleaning.tex`, `report/internal/inspected_district_sections_2_3_draft.md`, step J3
+
+### 2026-12-12 · Task 2 discussion in Aristides' own words
+- **Who:** Aristides (content), English wording with Claude
+- **Status:** DECIDED
+- **What:** Submission section 4 discussion replaced by Aristides' own: a model works when its form matches the data (residuals → stem-volume formula d²h → power law); a model that only memorises (random forest) fails beyond the felled sizes; least sure: the 425 district trees thicker than 47.7 cm (almost 40 % of V), whose value is an unchecked extrapolation. Also appended to `report/internal/section_4_biomass_draft.md`.
+- **Why:** Personal discussion required (A15, J7).
+- **Affects:** `report/submission/sections/04_timber_value.tex`, `report/internal/section_4_biomass_draft.md`
+
+### 2026-12-12 · Task 5 discussion in Aristides' own words
+- **Who:** Aristides (content), English wording with Claude
+- **Status:** DECIDED
+- **What:** Submission section 7 discussion replaced by Aristides' own: the problem is not felling capacity (219 of 335) but knowing which trees are infested (three quarters of the loss), hence the value of the checks; the decision depends on p and V together; least sure: the large trees, whose V is extrapolated or size estimated, dominate both lists (137 of 219 felled, 32 of 60 checks, against 22 % of the district). Numbers recorded in `report/internal/section_7_decision_draft.md`.
+- **Why:** Personal discussion required (A21, J7); links the doubts of Tasks 1, 2 and 5.
+- **Affects:** `report/submission/sections/07_decision.tex`, `report/internal/section_7_decision_draft.md`
+
+### 2026-12-12 · Section 10 (AI use): joint "Our view", report structure and LaTeX declared
+- **Who:** Aristides (decision), wording with Claude; Caspar to agree (his paragraph replaced)
+- **Status:** DECIDED (pending Caspar's agreement)
+- **What:** "Our view" rewritten as one joint paragraph (AI as a tool for code and text; all choices ours, from the evidence in `train/`; AI suggestions rejected or changed, e.g. crew-level rule and the Task 1 least-sure choice; every task gone through together). Caspar's sentence "Claude wrote almost all of the code and helped him understand it" removed because it read as if he had not contributed; internal tools (decision log, study guide) no longer named. "What the AI did" keeps "first drafts of the report sections" and adds help with the report structure and LaTeX typesetting.
+- **Why:** The examiners should see what we controlled and how we checked it; the description of the AI's role stays accurate (handout: which tools, for which steps).
+- **Affects:** `report/submission/sections/10_ai_use.tex`, `report/internal/section_10_ai_use_draft.md`
+
+### 2026-12-12 · Report ready for submission (text side)
+- **Who:** Aristides (decision), edits by Claude
+- **Status:** DECIDED (pending Caspar's agreement on section 10 "Our view")
+- **What:** "FIRST DRAFT" line removed from `main.tex`; section 10 no longer names the decision log ("its reason is recorded"). Rebuilt with `tectonic`: 11 pages (limit 12), no overfull line, no red text, no `\todo`. Still open: commit, zip check (section 4b), Moodle upload.
+- **Why:** Hand-in 2026-12-12 (J7).
+- **Affects:** `report/submission/main.tex`, `report/submission/sections/10_ai_use.tex`, `report/submission/main.pdf`
 
 ## 9. GitHub workflow guide (read this if you are new to git)
 

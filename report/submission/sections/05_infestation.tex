@@ -25,16 +25,16 @@ and the neighbour share is the strongest feature (3.07 per SD).
 \begin{table}[h]
   \centering\small\zebra
   \caption{Stratified 5-fold CV on the 600 inspected trees. Log-loss: mean $\pm$ SD over folds;
-  precision and recall at threshold 0.5.}
+  precision, recall and confusion matrix (TN/FP/FN/TP, out of fold) at threshold 0.5.}
   \label{tab:infestation}
-  \begin{tabular}{@{}lcccc@{}}
+  \setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lccccc@{}}
     \toprule
-    \tablehead \textbf{Model} & \textbf{Log-loss} & \textbf{AUC} & \textbf{Precision} & \textbf{Recall} \\
+    \tablehead \textbf{Model} & \textbf{Log-loss} & \textbf{AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{TN/FP/FN/TP} \\
     \midrule
-    Baseline (sample share)                 & 0.682 $\pm$ 0.000 & 0.500 & 0    & 0 \\
-    Logistic regression                     & 0.639 $\pm$ 0.027 & 0.666 & 0.57 & 0.45 \\
-    kNN, $k = 30$                           & 0.583 $\pm$ 0.028 & 0.763 & 0.63 & 0.73 \\
-    \textbf{Logistic + kNN share, $k = 15$} & \textbf{0.532 $\pm$ 0.034} & \textbf{0.801} & \textbf{0.71} & 0.68 \\
+    Baseline (sample share)                 & 0.682 $\pm$ 0.000 & 0.500 & 0    & 0 & 345/0/255/0 \\
+    Logistic regression                     & 0.639 $\pm$ 0.027 & 0.666 & 0.57 & 0.45 & 257/88/140/115 \\
+    kNN, $k = 30$                           & 0.583 $\pm$ 0.028 & 0.763 & 0.63 & 0.73 & 237/108/69/186 \\
+    \textbf{Logistic + kNN share, $k = 15$} & \textbf{0.532 $\pm$ 0.034} & \textbf{0.801} & \textbf{0.71} & 0.68 & 273/72/81/174 \\
     \bottomrule
   \end{tabular}
 \end{table}

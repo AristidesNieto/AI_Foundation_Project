@@ -147,3 +147,20 @@ impossible values set to missing and estimated from the tree's other size), so t
 on new files with the same kinds of problems. The choice we are least sure of is mapping the bore-dust
 label "none" to "not found": it could also mean "not checked", and `train/` never contains this label,
 so our data cannot tell which is right.
+### Discussion of Task 1 as submitted (joint, 2026-12-12)
+
+The submitted discussion (section 3 of `report/submission/`) keeps Caspar's sentences on the problems and the
+rules, adds Aristides' part (the two clouds of biomass against diameter: same shape and biomass range, only crew
+B's diameters shifted, so a unit error, not wrong trees) and replaces the least-sure choice: "none" never occurs
+in `train/` or `test/` (bore_dust is only found / not found / empty in both), so it does not change any result.
+"Bore-dust spellings" was dropped from the list of problems for the same reason (Table of problems: the only
+bore-dust problem is the empty cell).
+
+**New least-sure choice: the estimated sizes.** Numbers on the `train/` district (cleaning + `predict.run`):
+- 500 of 3,667 district trees have an estimated height or diameter: 114 heights 0 + 375 empty heights + 9 impossible heights (< 5 m) + 2 impossible diameters (< 5 cm) = 500 (table of problems, rows 4–6).
+- Share with an estimated size by diameter quartile: Q1 9.3 %, Q2 9.5 %, Q3 11.7 %, **Q4 24.0 %**; by crew 11.9–15.0 % (no crew effect).
+- On the lists: **67 of the 219 felled trees** (31 %) and **14 of the 60 check-list trees** have an estimated size, against 13.6 % in the district.
+- Medians, estimated vs measured: diameter 37.6 vs 29.5 cm, V CHF 149 vs 80, p_model 0.334 vs 0.255.
+- Accuracy of the estimate (5-fold CV, shuffled, seed 42, log(height) from log(diameter) on the 4,154 `train/` rows with both sizes): residual SD 0.088 on the log scale, i.e. typically off by about 9 %; median absolute error 1.5 m (mean 1.84 m); in the top diameter quartile 2.0 m (6.1 % of the height).
+- Why estimating and not dropping: the handout requires a value in every cell of `felling_list.csv`; the doubt is the accuracy of the estimates, not the decision to estimate.
+- Not in the report (for the oral): within the top quartile, estimated trees are still felled more often (27.7 % vs 16.9 %); size explains most of the overrepresentation, not all of it. The estimated height is a typical value for the diameter, not the true one.

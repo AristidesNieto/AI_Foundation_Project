@@ -135,3 +135,19 @@ probabilities. Most of the expected loss comes from infested trees we cannot ide
 bore-dust checks at the break-even line are worth more than extra felling capacity in the base
 case. We are least sure about the large trees: their V is extrapolated beyond the felled sizes
 (Section 4), and they dominate both the felling list and the check list.
+
+
+**Discussion as submitted (Aristides, own words, 2026-12-12).** We learned that the main problem is not the
+capacity to fell (only 219 of the possible 335 trees are felled) but knowing which trees are infested: three
+quarters of the expected loss come from infested trees we cannot identify, which is why the bore-dust checks
+matter. We also learned that the right decision depends on p and V together, not on p alone. We are least sure
+about the large trees: their V is extrapolated (Section 4) or their size estimated (Section 3), and exactly these
+trees dominate both lists, 137 of the 219 trees to fell and 32 of the 60 to check, so our decisions rest largely on
+values we had to estimate.
+
+New numbers (`train/` district, `predict.run`; "thick" = diameter > 47.7 cm, the largest felled tree;
+"estimated" = height or diameter estimated in Task 1):
+- District: 422 thick (11.5 %), 500 estimated, 798 either (21.8 %).
+- Felling list: 118 of 219 thick (53.9 %), 67 estimated, **137 either (62.6 %)**; thick trees hold 77.4 % of the
+  V of the felling list.
+- Check list: 27 of 60 thick (45 %), 14 estimated, **32 either (53.3 %)**.
