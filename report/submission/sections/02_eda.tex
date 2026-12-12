@@ -9,23 +9,25 @@ decide on. Of the inspected trees 255 are infested, so the \textbf{sample share 
 $255/600 = 0.425$}, five times the district share of 0.085. Of the district trees, 329 had a
 bore-dust check (dust found on 58, not found on 271); 3,338 were not checked.
 Table~\ref{tab:stats} gives the statistics after cleaning (Section~\ref{sec:cleaning}); no value is
-missing.
+missing. Categories after cleaning (felled / inspected / district): aspect E 190 / 198 / 1,316,
+N 50 / 39 / 356, S 195 / 217 / 1,295, W 105 / 146 / 700; crews A--D and survey batches 1--4 each hold
+between 119 and 168 (felled, inspected) or 869 and 952 (district) trees.
 
 \begin{table}[h]
-  \centering\small\zebra\setlength{\tabcolsep}{4.5pt}
-  \caption{Numeric columns of the cleaned \code{train/} data: mean (SD) and range (min--max).}
+  \centering\footnotesize\zebra\setlength{\tabcolsep}{1.9pt}
+  \caption{Numeric columns of the cleaned \code{train/} data: mean (SD) and median (min--max). After cleaning no value is missing, so every count equals $n$.}
   \label{tab:stats}
   \begin{tabular}{@{}l cc cc cc@{}}
     \toprule
     \tablehead & \multicolumn{2}{c}{\textbf{felled} ($n=540$)} & \multicolumn{2}{c}{\textbf{inspected} ($n=600$)} & \multicolumn{2}{c}{\textbf{district} ($n=3{,}667$)} \\
-    \tablehead \textbf{Column} & mean (SD) & range & mean (SD) & range & mean (SD) & range \\
+    \tablehead \textbf{Column} & mean (SD) & median (range) & mean (SD) & median (range) & mean (SD) & median (range) \\
     \midrule
-    \textbf{diameter (cm)}      & 29.3 (8.7)    & 12.5--\textbf{47.9} & 34.9 (13.9) & 13.1--79.2 & 32.4 (12.3) & 12.4--\textbf{79.7} \\
-    \textbf{height (m)}         & 25.4 (5.3)    & 12.5--41.8 & 27.6 (6.7)  & 13.5--46.8 & 26.6 (6.3)  & 12.6--51.8 \\
-    \textbf{altitude (m)}       & 1210 (142)    & 908--1451  & 1211 (157)  & 907--1451  & 1206 (148)  & 905--1451 \\
-    \textbf{spruce share (\%)}  & 74.4 (18.2)   & 35--100    & 72.7 (18.2) & 35--100    & 73.0 (18.3) & 35--100 \\
-    \textbf{water deficit (mm)} & 116.1 (21.1)  & 68--156    & 117.2 (20.2)& 67--156    & 115.1 (21.4)& 67--156 \\
-    \textbf{biomass (kg)}       & 472.7 (359.5) & 30--1672   & --          & --         & --          & -- \\
+    \textbf{diameter (cm)}      & 29.3 (8.7) & 28.8 (12.5--\textbf{47.9}) & 34.9 (13.9) & 32.4 (13.1--79.2) & 32.4 (12.3) & 30.1 (12.4--\textbf{79.7}) \\
+    \textbf{height (m)}         & 25.4 (5.3) & 25.8 (12.5--41.8) & 27.6 (6.7) & 27.2 (13.5--46.8) & 26.6 (6.3) & 26.4 (12.6--51.8) \\
+    \textbf{altitude (m)}       & 1210 (142) & 1219 (908--1451) & 1211 (157) & 1222 (907--1451) & 1206 (148) & 1218 (905--1451) \\
+    \textbf{spruce (\%)}  & 74.4 (18.2) & 75 (35--100) & 72.7 (18.2) & 75 (35--100) & 73.0 (18.3) & 75 (35--100) \\
+    \textbf{water def. (mm)} & 116.1 (21.1) & 117 (68--156) & 117.2 (20.2) & 118 (67--156) & 115.1 (21.4) & 116 (67--156) \\
+    \textbf{biomass (kg)}       & 472.7 (359.5) & 374 (30--1672) & -- & -- & -- & -- \\
     \bottomrule
   \end{tabular}
 \end{table}

@@ -94,3 +94,12 @@ model into one that explains 98 % of the variance, and altitude was the only sit
 little. The choice we are least sure of is the value of the thickest district trees. No felled tree is thicker
 than 47.7 cm, so their V is an extrapolation of the power law, and these 11.6 % of the trees hold almost 40 % of
 the timber value.
+
+
+**Discussion as submitted (Aristides, own words, 2026-12-12).** We learned that a model works well when its form
+matches how the data really behave, and how to check this: the residuals showed clearly that biomass follows the
+stem-volume formula (d²h), so the power law on logarithms was the right choice. For the same reason, a model that
+only memorises what it has seen, like the random forest, fails for trees larger than any felled tree. We are least
+sure about these large trees: their value is still an estimate that we cannot check, because no felled tree is
+thicker than 47.7 cm, so for the 425 thicker district trees, which hold almost 40 % of the timber value, the power
+law is an extrapolation.

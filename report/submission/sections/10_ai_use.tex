@@ -5,20 +5,22 @@
 repository; no other AI tool was used.
 
 \textbf{What the AI did, what we did.} The AI wrote most of the code (cleaning, models, cross-validation,
-\code{predict.py}, figures) and first drafts of the report sections. We chose and decided: each cleaning rule from
+\code{predict.py}, figures) and first drafts of the report sections, and helped with the structure of the report
+and its typesetting in \LaTeX. We chose and decided: each cleaning rule from
 the evidence it showed us (e.g.\ height 0 $\to$ missing, the 5\,cm threshold, dropping a crew-level unit rule that was
 risky on new data), the models (power law + altitude instead of a random forest; logistic regression + neighbour
 share), fitting biomass only on measured trees, the $K$ rule, and reporting both the net saving and the loss of the
 plan. Before opening \code{test/} we reviewed the pipeline together, rejected the $\times 10$ alternative
 (Section~\ref{sec:limits}), froze the pipeline and ran \code{test/} ourselves.
 
-\textbf{How we checked it.} Every rule and model choice is backed by a number from \code{train/} and recorded with
-its reason in a decision log. We recomputed $p_\text{prior}$, $p$, \code{fell} and $V$ from \code{felling\_list.csv}
+\textbf{How we checked it.} Every rule and model choice is backed by a number from \code{train/}, and its
+reason is recorded. We recomputed $p_\text{prior}$, $p$, \code{fell} and $V$ from \code{felling\_list.csv}
 with the handout formulas alone (exact match), ran \code{predict.py} twice and from a fresh copy of the repository
 (identical files), and the AI's own robustness tests found errors in earlier work (a sample share printed as 0.739,
 the crew-level rule), which we then decided on.
 
-\textbf{Our view.} \todo{Aristides: add your view.} For Caspar, Claude wrote almost all of the code and helped him
-understand it: he went through every task step by step, answered control questions and wrote his own discussions
-afterwards. This made us much faster; the risk is understanding less of what was written, which we addressed with
-the decision log, the study guide and the joint walk-through.
+\textbf{Our view.} For both of us, the AI was a tool that let us write code and text much faster; the project
+choices were ours. Every cleaning rule, model and decision rule in this report was chosen by us after looking at the
+evidence in \code{train/}, and we rejected or changed AI suggestions when the data did not support them (for example
+the crew-level unit rule, or the least-sure choice of Task~1). The risk of this way of working is to understand less
+of what was written, so we went through every task together and each of us can explain the whole pipeline.
